@@ -1,0 +1,95 @@
+# ============================================================
+#  ZevarSazi - Root .htaccess (Apache)
+# ============================================================
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+# ============================================================
+#  Clean URLs (no ".php" in the address bar)
+#
+#    /                    -> index.php
+#    /shop                -> shop-grid-fullwidth.php
+#    /product/<slug>      -> shop-details.php?slug=<slug>
+#    /about /contact /faq -> page-about.php, page-contact.php, page-faq.php
+#    /admin/products etc. -> admin/products.php (any other .php file)
+#
+#  Old ".php" links get a permanent (301) redirect to the clean URL,
+#  so bookmarks and search-engine links keep working.
+#  Works both at a domain root and inside a subfolder (e.g. XAMPP).
+# ============================================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # BASE = the URL path of this folder ("/" or "/ZevarSazi/ZevarSazi/")
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
+
+    # ---- 1) Redirect old .php URLs (only real browser GET/HEAD requests;
+    #         THE_REQUEST is the original request line, so internal
+    #         rewrites below can never loop back into these rules) ----
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/shop-details\.php\?(?:[^\s]*&)?slug=([^&\s]+)
+    RewriteRule ^shop-details\.php$ %{ENV:BASE}product/%1? [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/shop-grid-fullwidth\.php[\s?]
+    RewriteRule ^shop-grid-fullwidth\.php$ %{ENV:BASE}shop [R=301,L,NE]
+
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/page-(about|contact|faq)\.php[\s?]
+    RewriteRule ^page-(about|contact|faq)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
+
+    # .../index.php -> .../   (site home and /admin/)
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/index\.php[\s?]
+    RewriteRule ^(.*/)?index\.php$ %{ENV:BASE}$1 [R=301,L,NE]
+
+    # Any other .../name.php -> .../name
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]+\.php[\s?]
+    RewriteRule ^(.+)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
+
+    # /home -> /
+    RewriteRule ^home/?$ %{ENV:BASE} [R=301,L]
+
+    # ---- 2) Map clean URLs to the real PHP files (internal, invisible) ----
+    RewriteRule ^shop/?$ shop-grid-fullwidth.php [L,QSA]
+    RewriteRule ^product/([^/]+)/?$ shop-details.php?slug=$1 [L,QSA,B]
+    RewriteRule ^(about|contact|faq)/?$ page-$1.php [L,QSA]
+
+    # Anything else: "name" -> "name.php" when that file exists
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+?)/?$ $1.php [L,QSA]
+</IfModule>
+
+# ---- Security headers ----
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ---- Don't print PHP errors to visitors ----
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>
+
+# ---- Block direct access to sensitive file types ----
+<FilesMatch "\.(sql|log|env|bak|swp|ini|sh|bat|md|ran)$">
+    Require all denied
+</FilesMatch>
+
+# ---- Block access to dot-files (.git, .env, .htaccess, etc.) ----
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

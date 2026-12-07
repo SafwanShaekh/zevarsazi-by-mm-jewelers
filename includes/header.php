@@ -1,0 +1,170 @@
+<?php
+/**
+ * Shared header include.
+ * Expects (optionally) the following variables to be set before including:
+ *   $page_title_html   - HTML for <title> tag
+ *   $body_class        - extra class(es) for <body> (e.g. "home")
+ *   $active_menu       - 'home' | 'shop' | 'about' | 'contact'
+ */
+if (!isset($pdo)) {
+    require_once __DIR__ . '/config.php';
+    require_once __DIR__ . '/functions.php';
+}
+$active_menu = $active_menu ?? '';
+$body_class  = $body_class ?? '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<!-- All relative links/assets resolve from the site root, so clean URLs
+	     like product/gold-ring work at any depth. -->
+	<base href="<?php echo e(BASE_PATH); ?>">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title><?php echo isset($page_title_html) ? $page_title_html : 'ZevarSazi – Jewelry Store'; ?></title>
+
+	<link rel="shortcut icon" type="image/x-icon" href="media/favicon.png">
+
+	<link rel="stylesheet" href="libs/bootstrap/css/bootstrap.min.css" type="text/css">
+	<link rel="stylesheet" href="libs/feather-font/css/iconfont.css" type="text/css">
+	<link rel="stylesheet" href="libs/icomoon-font/css/icomoon.css" type="text/css">
+	<link rel="stylesheet" href="libs/font-awesome/css/font-awesome.css" type="text/css">
+	<link rel="stylesheet" href="libs/wpbingofont/css/wpbingofont.css" type="text/css">
+	<link rel="stylesheet" href="libs/elegant-icons/css/elegant.css" type="text/css">
+	<link rel="stylesheet" href="libs/slick/css/slick.css" type="text/css">
+	<link rel="stylesheet" href="libs/slick/css/slick-theme.css" type="text/css">
+	<link rel="stylesheet" href="libs/mmenu/css/mmenu.min.css" type="text/css">
+
+	<link rel="stylesheet" href="assets/css/app.css?v=<?php echo asset_version('assets/css/app.css'); ?>" type="text/css">
+	<link rel="stylesheet" href="assets/css/responsive.css?v=<?php echo asset_version('assets/css/responsive.css'); ?>" type="text/css">
+	<link rel="stylesheet" href="assets/css/custom.css?v=<?php echo asset_version('assets/css/custom.css'); ?>" type="text/css">
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&amp;family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&amp;display=swap" rel="stylesheet">
+</head>
+
+<body class="<?php echo e($body_class); ?>">
+	<div id="page" class="hfeed page-wrapper">
+		<header id="site-header" class="site-header header-v2 ">
+			<div class="header-mobile">
+				<div class="section-padding">
+					<div class="section-container large">
+						<div class="row">
+							<div class="col-xl-4 col-lg-4 col-md-4 col-sm-3 col-3 header-left">
+								<div class="navbar-header">
+									<button type="button" id="show-megamenu" class="navbar-toggle"></button>
+								</div>
+							</div>
+							<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6 header-center">
+								<div class="site-logo">
+									<a href="./">
+										<img width="400" height="79" src="media/logo.png" alt="ZevarSazi" />
+									</a>
+								</div>
+							</div>
+							<div class="col-xl-4 col-lg-4 col-md-4 col-sm-3 col-3 header-right">
+								<div class="search-box">
+									<div class="zs-search-icon" id="zs-search-toggle"><i class="icon-search"></i></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="header-desktop">
+				<div class="header-wrapper">
+					<div class="section-padding">
+						<div class="section-container large p-l-r">
+							<div class="row">
+								<div class="col-xl-2 col-lg-2 col-md-12 col-sm-12 col-12 header-left">
+									<div class="header-page-link">
+										<div class="search-box">
+											<div class="zs-search-icon" id="zs-search-toggle-desktop"><i class="icon-search"></i></div>
+										</div>
+									</div>
+								</div>
+
+								<div class="col-xl-8 col-lg-8 col-md-12 col-sm-12 col-12 header-center">
+									<div class="site-navigation left">
+										<nav>
+											<ul class="menu">
+												<li class="level-0 menu-item <?php echo $active_menu === 'home' ? 'current-menu-item' : ''; ?>">
+													<a href="./"><span>Home</span></a>
+												</li>
+												<li class="level-0 menu-item <?php echo $active_menu === 'shop' ? 'current-menu-item' : ''; ?>">
+													<a href="shop"><span>Shop</span></a>
+												</li>
+											</ul>
+										</nav>
+									</div>
+
+									<div class="site-logo">
+										<a href="./">
+											<img width="400" height="79" src="media/logo.png" alt="ZevarSazi" />
+										</a>
+									</div>
+
+									<div class="site-navigation right">
+										<nav>
+											<ul class="menu">
+												<li class="level-0 menu-item <?php echo $active_menu === 'about' ? 'current-menu-item' : ''; ?>">
+													<a href="about"><span>About</span></a>
+												</li>
+												<li class="level-0 menu-item <?php echo $active_menu === 'contact' ? 'current-menu-item' : ''; ?>">
+													<a href="contact"><span class="menu-item-text">Contact</span></a>
+												</li>
+											</ul>
+										</nav>
+									</div>
+
+									<!-- Complete menu (hidden visually, used as the data source for the
+									     mobile off-canvas drawer so every page link is available there). -->
+									<nav id="main-navigation" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
+										<ul id="menu-main-menu" class="menu">
+											<li class="level-0 menu-item <?php echo $active_menu === 'home' ? 'current-menu-item' : ''; ?>"><a href="./"><span>Home</span></a></li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'shop' ? 'current-menu-item' : ''; ?>"><a href="shop"><span>Shop</span></a></li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'about' ? 'current-menu-item' : ''; ?>"><a href="about"><span>About</span></a></li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'contact' ? 'current-menu-item' : ''; ?>"><a href="contact"><span>Contact</span></a></li>
+										</ul>
+									</nav>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<!-- Search overlay: opens on click of the search icon, shows live results -->
+		<div class="search-overlay" id="zs-search-overlay">
+			<div class="close-search"></div>
+			<div class="wrapper-search">
+				<form role="search" method="get" class="search-from ajax-search" action="shop" id="zs-search-form">
+					<a href="#" class="search-close" id="zs-search-close"></a>
+					<div class="search-box">
+						<button id="searchsubmit" class="btn" type="submit">
+							<i class="icon-search"></i>
+						</button>
+						<input type="text" autocomplete="off" value="" name="search" id="zs-search-input" class="input-search s" placeholder="Search products...">
+						<div class="content-menu_search">
+							<label id="zs-search-label">Top Picks</label>
+							<ul id="zs-search-results" class="menu"></ul>
+							<div id="zs-search-viewall" style="margin-top:15px;display:none;">
+								<a href="#" id="zs-search-viewall-link" class="shop-order-btn" style="display:inline-block;">View All Results</a>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<div class="back-top button-show">
+			<i class="arrow_carrot-up"></i>
+		</div>
+
+		<div id="site-main" class="site-main">
+			<div id="main-content" class="main-content">
+				<div id="primary" class="content-area">

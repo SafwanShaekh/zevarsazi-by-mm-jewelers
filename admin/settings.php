@@ -1,0 +1,172 @@
+<?php
+require_once __DIR__ . '/includes/auth.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $form = $_POST['form'] ?? '';
+
+    if ($form === 'settings') {
+        $whatsapp = preg_replace('/\D/', '', $_POST['whatsapp_number'] ?? '');
+        $currency = trim($_POST['currency_symbol'] ?? 'Rs.');
+        $perPage  = max(1, (int)($_POST['products_per_page'] ?? 12));
+
+        $hours     = trim($_POST['business_hours'] ?? '');
+        $address   = trim($_POST['store_address'] ?? '');
+        $facebook  = trim($_POST['facebook_url'] ?? '');
+        $instagram = trim($_POST['instagram_url'] ?? '');
+
+        $badUrls = [];
+        if ($facebook !== '' && safe_url($facebook) === '')   { $badUrls[] = 'Facebook';  $facebook = ''; }
+        if ($instagram !== '' && safe_url($instagram) === '') { $badUrls[] = 'Instagram'; $instagram = ''; }
+
+        $upsert = $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = ?');
+        foreach ([
+            'whatsapp_number'   => $whatsapp,
+            'currency_symbol'   => $currency,
+            'products_per_page' => $perPage,
+            'business_hours'    => $hours,
+            'store_address'     => $address,
+            'facebook_url'      => $facebook,
+            'instagram_url'     => $instagram,
+        ] as $key => $value) {
+            $upsert->execute([$key, $value, $value]);
+        }
+
+        if ($badUrls) {
+            set_flash('Settings saved, but the ' . implode(' and ', $badUrls) . ' link was cleared: links must start with http:// or https://.', 'error');
+        } else {
+            set_flash('Settings updated successfully.');
+        }
+        header('Location: settings');
+        exit;
+    }
+
+    if ($form === 'password') {
+        $current = $_POST['current_password'] ?? '';
+        $new     = $_POST['new_password'] ?? '';
+        $confirm = $_POST['confirm_password'] ?? '';
+
+        $stmt = $pdo->prepare('SELECT * FROM admins WHERE id = ?');
+        $stmt->execute([$_SESSION['admin_id']]);
+        $admin = $stmt->fetch();
+
+        if (!$admin || !password_verify($current, $admin['password'])) {
+            set_flash('Current password is incorrect.', 'error');
+        } elseif (strlen($new) < 6) {
+            set_flash('New password must be at least 6 characters.', 'error');
+        } elseif ($new !== $confirm) {
+            set_flash('New password and confirmation do not match.', 'error');
+        } else {
+            $pdo->prepare('UPDATE admins SET password = ? WHERE id = ?')
+                ->execute([password_hash($new, PASSWORD_DEFAULT), $_SESSION['admin_id']]);
+            set_flash('Password changed successfully.');
+        }
+        header('Location: settings');
+        exit;
+    }
+}
+
+$admin_page_title = 'Settings';
+$admin_active = 'settings';
+require __DIR__ . '/includes/header.php';
+?>
+
+<div class="row">
+	<div class="col-xl-7">
+		<div class="card">
+			<div class="card-header"><h2 class="card-title"><i class="ri-store-2-line align-bottom me-1"></i> Store Settings</h2></div>
+			<div class="card-body">
+				<form method="post" class="row g-3">
+					<input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
+					<input type="hidden" name="form" value="settings">
+
+					<div class="col-12">
+						<label class="form-label" for="s-whatsapp">WhatsApp Number</label>
+						<input type="text" id="s-whatsapp" name="whatsapp_number" class="form-control" value="<?php echo e(get_setting('whatsapp_number')); ?>" placeholder="e.g. 923158361634" inputmode="numeric">
+						<div class="form-text">Used for the "Order Now" button. Include country code, digits only (no +, spaces or dashes).</div>
+					</div>
+
+					<div class="col-sm-6">
+						<label class="form-label" for="s-currency">Currency Symbol</label>
+						<input type="text" id="s-currency" name="currency_symbol" class="form-control" value="<?php echo e(get_setting('currency_symbol')); ?>">
+					</div>
+					<div class="col-sm-6">
+						<label class="form-label" for="s-perpage">Products Per Page <span class="text-muted fw-normal">(shop grid)</span></label>
+						<input type="number" min="1" id="s-perpage" name="products_per_page" class="form-control" value="<?php echo e(get_setting('products_per_page', 12)); ?>">
+					</div>
+
+					<div class="col-12 pt-2">
+						<h3 class="card-title border-top pt-3"><i class="ri-map-pin-line align-bottom me-1"></i> Contact Page &amp; Social Links</h3>
+					</div>
+
+					<div class="col-12">
+						<label class="form-label" for="s-hours">Business Hours</label>
+						<textarea id="s-hours" name="business_hours" rows="3" class="form-control" placeholder="e.g. Monday to Saturday, 11am – 8pm"><?php echo e(get_setting('business_hours')); ?></textarea>
+						<div class="form-text">Shown on the Contact page. Leave empty to show "Message us on WhatsApp any time".</div>
+					</div>
+
+					<div class="col-12">
+						<label class="form-label" for="s-address">Store Address</label>
+						<input type="text" id="s-address" name="store_address" class="form-control" value="<?php echo e(get_setting('store_address')); ?>" placeholder="e.g. Liberty Market, Lahore, Pakistan">
+						<div class="form-text">Shown as a map on the Contact page. Leave empty to hide the map.</div>
+					</div>
+
+					<div class="col-md-6">
+						<label class="form-label" for="s-facebook"><i class="ri-facebook-circle-line align-bottom"></i> Facebook Page URL</label>
+						<input type="url" id="s-facebook" name="facebook_url" class="form-control" value="<?php echo e(get_setting('facebook_url')); ?>" placeholder="https://facebook.com/...">
+					</div>
+					<div class="col-md-6">
+						<label class="form-label" for="s-instagram"><i class="ri-instagram-line align-bottom"></i> Instagram URL</label>
+						<input type="url" id="s-instagram" name="instagram_url" class="form-control" value="<?php echo e(get_setting('instagram_url')); ?>" placeholder="https://instagram.com/...">
+					</div>
+					<div class="col-12">
+						<div class="form-text mt-0">Social icons only appear in the footer for links you fill in.</div>
+					</div>
+
+					<div class="col-12">
+						<button type="submit" class="btn btn-primary"><i class="ri-save-3-line align-bottom me-1"></i>Save Settings</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-xl-5">
+		<div class="card">
+			<div class="card-header"><h2 class="card-title"><i class="ri-lock-password-line align-bottom me-1"></i> Change Password</h2></div>
+			<div class="card-body">
+				<form method="post" class="row g-3">
+					<input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
+					<input type="hidden" name="form" value="password">
+
+					<div class="col-12">
+						<label class="form-label" for="pw-current">Current Password</label>
+						<div class="password-group">
+							<input type="password" id="pw-current" name="current_password" class="form-control" required autocomplete="current-password">
+							<button type="button" class="password-toggle" data-password-toggle="pw-current" aria-label="Show password"><i class="ri-eye-line"></i></button>
+						</div>
+					</div>
+					<div class="col-12">
+						<label class="form-label" for="pw-new">New Password</label>
+						<div class="password-group">
+							<input type="password" id="pw-new" name="new_password" class="form-control" required minlength="6" autocomplete="new-password">
+							<button type="button" class="password-toggle" data-password-toggle="pw-new" aria-label="Show password"><i class="ri-eye-line"></i></button>
+						</div>
+					</div>
+					<div class="col-12">
+						<label class="form-label" for="pw-confirm">Confirm New Password</label>
+						<div class="password-group">
+							<input type="password" id="pw-confirm" name="confirm_password" class="form-control" required minlength="6" autocomplete="new-password">
+							<button type="button" class="password-toggle" data-password-toggle="pw-confirm" aria-label="Show password"><i class="ri-eye-line"></i></button>
+						</div>
+					</div>
+					<div class="col-12">
+						<button type="submit" class="btn btn-primary"><i class="ri-key-2-line align-bottom me-1"></i>Change Password</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php require __DIR__ . '/includes/footer.php'; ?>

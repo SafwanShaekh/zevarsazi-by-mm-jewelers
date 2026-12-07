@@ -1,0 +1,544 @@
+/* ============================================================
+   ZevarSazi - Custom Overrides
+   Loaded AFTER app.css & responsive.css so it can override them.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   Typography
+   The whole site uses these two variables (app.css / responsive.css
+   reference them), so the fonts can be changed here in one place.
+   - Headings & emphasis: Cinzel
+   - Body text, paragraphs, menus, forms, buttons: Lato
+   ------------------------------------------------------------ */
+:root {
+	--zs-font-heading: 'Cinzel', Georgia, serif;
+	--zs-font-body: 'Lato', Arial, sans-serif;
+
+	/* ---- Brand palette ---- */
+	--zs-ivory: #F6EDDF;
+	--zs-ivory-soft: #FBF6EE;     /* lighter ivory for large areas */
+	--zs-gold: #DC9A43;           /* antique gold: decorative accents */
+	--zs-gold-deep: #C0822F;      /* gold hover */
+	--zs-maroon: #6A1423;         /* royal maroon: primary */
+	--zs-maroon-deep: #4A0D18;    /* maroon hover / text on gold */
+
+	/* ---- Roles (app.css & responsive.css use these) ---- */
+	--zs-ink: #2A1A17;                    /* main text (warm near-black) */
+	--zs-muted: #75685F;                  /* secondary text */
+	--zs-line: #EADFCC;                   /* hairlines and borders */
+	--zs-primary: var(--zs-maroon);       /* buttons, dark surfaces, strong borders */
+	--zs-primary-deep: var(--zs-maroon-deep);
+	--zs-accent-text: var(--zs-maroon);   /* hover / active text: readable on white & ivory */
+	--zs-accent-bg: var(--zs-gold);       /* hover fills, badges, highlights */
+	--zs-accent-bg-hover: var(--zs-gold-deep);
+	--zs-accent-line: var(--zs-gold);     /* accent borders and underlines */
+	--zs-on-accent: var(--zs-maroon-deep); /* text on gold (5.6:1 contrast) */
+}
+
+/* Headings the template set in Lato -> heading font */
+[class~=block-product-cats] [class~=item-product-cat-content] [class~=product-cat-content-info] [class~=item-title],
+[class~=block-intro][class~=layout-2] [class~=intro-title],
+[class~=block-feature] [class~=box] [class~=box-title-wrap] [class~=box-title],
+[class~=block-intro] [class~=intro-item] [class~=content] [class~=title],
+[class~=block-testimonial][class~=layout-2] [class~=testimonial-content] [class~=item] [class~=testimonial-info] [class~=testimonial-customer-name],
+.block-testimonial .testimonial-content .item .testimonial-info .testimonial-customer-name,
+.block-contact-info .info-item .item-tilte h2,
+.products-list.grid .product-wapper .products-content h3.product-title,
+.products-list .product-wapper .products-content .product-title,
+[class~=post-details] [class~=post-content] blockquote h2 {
+	font-family: var(--zs-font-heading);
+}
+
+/* Paragraph-style text the template set in the heading font -> body font
+   (Cinzel is a capitals-only display face; long text in it is hard to read) */
+[class~=block-intro][class~=layout-2] [class~=intro-text],
+.block-testimonial .testimonial-content .item .testimonial-excerpt {
+	font-family: var(--zs-font-body);
+}
+
+/* Transparent navbar, overlaying the page like a glass header */
+#site-header.site-header {
+	background: transparent !important;
+	box-shadow: none !important;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	z-index: 999;
+}
+
+#site-header .header-desktop,
+#site-header .header-mobile {
+	background: transparent;
+}
+
+/* Push page content below the now-floating header on pages
+   that don't have a full-bleed hero/slider behind it. */
+body:not(.home) #site-main {
+	padding-top: 110px;
+}
+
+@media (max-width: 991px) {
+	body:not(.home) #site-main {
+		padding-top: 70px;
+	}
+}
+
+/* ------------------------------------------------------------
+   Dynamic category / type filter checkboxes (shop page)
+   ------------------------------------------------------------ */
+.products-sort .sort-list {
+	padding: 12px 15px;
+	min-width: 220px;
+}
+.products-sort .sort-list li {
+	list-style: none;
+	margin-bottom: 6px;
+}
+.products-sort .sort-list label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+	font-size: 13px;
+	color: var(--zs-ink);
+	margin-bottom: 0;
+}
+.products-sort .sort-list .filter-apply {
+	margin-top: 8px;
+	display: inline-block;
+	background: var(--zs-primary);
+	color: #fff;
+	padding: 6px 16px;
+	font-size: 12px;
+	text-transform: uppercase;
+	cursor: pointer;
+	border: none;
+}
+.products-sort .sort-list .filter-clear {
+	margin-left: 8px;
+	font-size: 12px;
+	color: var(--zs-accent-text);
+	cursor: pointer;
+	text-decoration: underline;
+}
+.active-filters {
+	margin-bottom: 15px;
+}
+.active-filters .tag {
+	display: inline-block;
+	background: var(--zs-ivory);
+	border-radius: 20px;
+	padding: 4px 12px;
+	font-size: 12px;
+	margin-right: 8px;
+	margin-bottom: 8px;
+}
+.active-filters .tag a {
+	color: var(--zs-accent-text);
+	margin-left: 6px;
+	font-weight: bold;
+}
+
+.pagination .page-numbers.disabled {
+	opacity: .4;
+	pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   Review form feedback
+   ------------------------------------------------------------ */
+.review-notice {
+	padding: 14px 18px;
+	margin-bottom: 20px;
+	font-size: 14px;
+}
+.review-notice.success {
+	background: #eafaf0;
+	color: #1d7a46;
+	border: 1px solid #b9e8cd;
+}
+.review-notice.error {
+	background: #fdeeee;
+	color: #a32020;
+	border: 1px solid #f3c2c2;
+}
+.no-reviews-msg {
+	color: var(--zs-muted);
+	margin-bottom: 20px;
+}
+
+/* ------------------------------------------------------------
+   FIX: Product card images must always render at a consistent
+   size, regardless of the uploaded image's original dimensions.
+   ------------------------------------------------------------ */
+.products-list .product-wapper .products-thumb {
+	width: 100%;
+}
+.products-list .product-wapper .products-thumb .product-thumb-hover {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+}
+.products-list .product-wapper .products-thumb .product-thumb-hover .post-image,
+.products-list .product-wapper .products-thumb .product-thumb-hover .hover-image {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	max-width: 100%;
+	object-fit: cover;
+}
+
+/* Admin-controlled "Top Categories" CAROUSEL images only -- must NOT affect
+   the static "layout-5" Shop Rings/Bracelets/Necklaces/Earrings/Charm block,
+   which keeps its original rectangular template design untouched. */
+.block-product-cats.slider.round-border .item-product-cat-content .item-image {
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+	border-radius: 50%;
+}
+.block-product-cats.slider.round-border .item-product-cat-content .item-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Testimonial avatar images: keep them circular & consistent */
+.testimonial-image .thumbnail img {
+	width: 90px;
+	height: 90px;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
+/* ------------------------------------------------------------
+   FIX: Safe "View & Order" button for list view -- intentionally
+   avoids the .btn-add-to-cart / .product-btn classes so the
+   template's bundled cart script can't hijack the click.
+   ------------------------------------------------------------ */
+.shop-order-btn {
+	display: inline-block;
+	background: var(--zs-primary);
+	color: #fff !important;
+	padding: 12px 30px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	text-decoration: none;
+	transition: background .3s ease;
+}
+.shop-order-btn:hover {
+	background: var(--zs-gold);
+	color: var(--zs-on-accent) !important;
+}
+
+/* ------------------------------------------------------------
+   FIX: review-form star rating must turn gold once selected.
+   The template ships the unselected gray star style only.
+   ------------------------------------------------------------ */
+.comment-form-rating .stars span a.active:after {
+	color: var(--zs-gold) !important;
+}
+
+/* Safe search icon trigger (avoids vendor JS class collisions) */
+.zs-search-icon {
+	cursor: pointer;
+	font-size: 18px;
+	text-align: center;
+	transition: all .3s ease;
+}
+.zs-search-icon:hover {
+	color: var(--zs-accent-text);
+}
+#zs-search-results {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+
+
+/* ------------------------------------------------------------
+   Compare / Quick View popups (includes/product-popups.php)
+   ------------------------------------------------------------ */
+.compare-search-wrapper {
+	position: relative;
+	width: 100%;
+}
+#compare-search-input {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid var(--zs-line);
+	font-weight: normal;
+	text-transform: none;
+}
+#compare-search-results {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	width: 100%;
+	background: #fff;
+	border: 1px solid var(--zs-line);
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	max-height: 200px;
+	overflow-y: auto;
+	text-align: left;
+	z-index: 99;
+	display: none;
+}
+#compare-search-results li {
+	padding: 10px;
+	border-bottom: 1px solid var(--zs-line);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+#compare-search-results li:hover { background: var(--zs-ivory-soft); }
+#compare-search-results li img { width: 30px; height: 30px; object-fit: cover; }
+#compare-search-results li span { font-size: 13px; font-weight: normal; color: var(--zs-ink); text-transform: none; }
+#comp-selected-name-2 { padding-top: 10px; }
+#comp-reset-2 { cursor: pointer; color: var(--zs-accent-text); }
+
+.custom-template-quickview .quickview-container {
+	max-width: 900px !important;
+	width: 95% !important;
+	background: #fff;
+	padding: 30px;
+}
+.custom-template-quickview .product-detail { display: flex; flex-wrap: wrap; }
+.custom-template-quickview .img-quickview { flex: 0 0 50%; max-width: 50%; }
+.custom-template-quickview .quickview-single-info { flex: 0 0 50%; max-width: 50%; padding-left: 30px; }
+@media (max-width: 767px) {
+	.custom-template-quickview .img-quickview,
+	.custom-template-quickview .quickview-single-info { flex: 0 0 100%; max-width: 100%; padding-left: 0; }
+	.custom-template-quickview .quickview-single-info { padding-top: 20px; }
+}
+
+/* ------------------------------------------------------------
+   Newsletter signup feedback
+   ------------------------------------------------------------ */
+.newsletter-notice {
+	margin-top: 15px;
+	font-size: 14px;
+}
+.newsletter-notice.success { color: #1d7a46; }
+.newsletter-notice.error { color: #a32020; }
+
+/* ============================================================
+   BRAND THEME: Ivory / Antique Gold / Royal Maroon
+   Palette and roles are defined in :root at the top of this file.
+   ============================================================ */
+
+::selection {
+	background: var(--zs-maroon);
+	color: var(--zs-ivory);
+}
+
+/* Keyboard focus: visible gold ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+	outline: 2px solid var(--zs-gold);
+	outline-offset: 2px;
+}
+
+/* ---- Headings in royal maroon ---- */
+body .block-title > h2,
+body .page-title .text-title-heading,
+body .block-intro .intro-title,
+body .block-intro .intro-item .content .title,
+body .block-feature .box .box-title-wrap .box-title,
+body .page-faq .faq-section .section-title h2,
+body .shop-details .product-info .title,
+body .shop-details .product-reviews .reviews-title,
+body .block-contact-info .info-title h2,
+body .block-contact-info .info-item .item-tilte h2,
+body .block-contact-form .block-title h2,
+body .block-newsletter .newsletter-title,
+body .block-testimonial .testimonial-content .item .testimonial-title {
+	color: var(--zs-maroon);
+}
+
+/* Gold ornament under section titles */
+.block-title > h2::after {
+	content: "";
+	display: block;
+	width: 56px;
+	height: 2px;
+	margin: 14px auto 0;
+	background: linear-gradient(90deg, transparent, var(--zs-gold) 20%, var(--zs-gold) 80%, transparent);
+}
+.shop-details .product-related .block-title h2::after {
+	display: none; /* this title already has its own underline */
+}
+.shop-details .product-related .block-title h2::before {
+	background: var(--zs-gold);
+}
+
+/* Breadcrumb current item */
+.page-title .breadcrumbs {
+	color: var(--zs-maroon);
+}
+
+/* ---- Ivory section backgrounds ----
+   The template's textured backgrounds are peach images. Blending them in
+   "luminosity" mode over an ivory colour keeps the line texture but swaps
+   the peach tint for brand ivory. */
+.background-img.bg-img-1,
+.background-img.bg-img-2,
+.background-img.bg-img-7 {
+	background-color: var(--zs-ivory);
+	background-blend-mode: luminosity;
+}
+.background-img.bg-img-3 {
+	background-color: var(--zs-ivory-soft);
+	background-blend-mode: luminosity;
+}
+.background-13 {
+	background-color: var(--zs-ivory-soft);
+}
+
+/* Feature icons ("Fair Pricing", "High Quality") */
+.block-intro .intro-item .icon .wrap {
+	background-color: var(--zs-gold);
+}
+
+/* ---- Product badges ---- */
+.product-lable .hot {
+	background: var(--zs-maroon);
+	color: var(--zs-ivory);
+}
+.product-lable .onsale {
+	background: var(--zs-gold);
+	color: var(--zs-on-accent);
+}
+
+/* Struck-through regular price stays quiet */
+.price del,
+.price del span {
+	color: var(--zs-muted);
+}
+
+/* ---- Top Categories: gold ring around the round images ---- */
+.block-product-cats.slider.round-border .item-product-cat-content .item-image {
+	box-shadow: 0 0 0 5px #fff, 0 0 0 6px var(--zs-line);
+	transition: box-shadow .35s ease;
+}
+.block-product-cats.slider.round-border .item-product-cat:hover .item-image {
+	box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--zs-gold);
+}
+
+/* ---- Product cards: soft gold frame on hover ---- */
+.products-list .product-wapper .products-thumb .product-thumb-hover {
+	transition: box-shadow .35s ease;
+}
+.products-list .product-wapper:hover .products-thumb .product-thumb-hover {
+	box-shadow: 0 0 0 1px var(--zs-gold);
+}
+
+/* ---- Primary call-to-action: "Order Now" ---- */
+.shop-details .buttons .btn-quick-buy .product-btn,
+.single-product .quickview-single-info .button.quick-buy,
+.quickview-container .quickview-single-info .button.quick-buy {
+	background: var(--zs-maroon);
+	color: var(--zs-ivory) !important;
+	border: 1px solid var(--zs-maroon);
+	transition: background .3s ease, color .3s ease, border-color .3s ease;
+}
+.shop-details .buttons .btn-quick-buy .product-btn:hover,
+.single-product .quickview-single-info .button.quick-buy:hover,
+.quickview-container .quickview-single-info .button.quick-buy:hover {
+	background: var(--zs-gold);
+	border-color: var(--zs-gold);
+	color: var(--zs-on-accent) !important;
+}
+
+/* ---- Newsletter: framed ivory panel ---- */
+.block-newsletter.layout-2 .block-widget-wrap {
+	background: var(--zs-ivory);
+	border: 1px solid var(--zs-line);
+	outline: 1px solid var(--zs-gold);
+	outline-offset: -12px;
+	padding: 60px 30px;
+}
+.block-newsletter.layout-2 .newsletter-form .btn-submit input[type=submit] {
+	background: var(--zs-maroon);
+	color: var(--zs-ivory);
+	border: none;
+	padding: 0 28px;
+	letter-spacing: 2px;
+	transition: background .3s ease, color .3s ease;
+}
+.block-newsletter.layout-2 .newsletter-form .btn-submit:hover input[type=submit],
+.block-newsletter.layout-2 .newsletter-form .btn-submit input[type=submit]:hover {
+	background: var(--zs-gold);
+	color: var(--zs-on-accent);
+}
+
+/* ---- Footer: royal maroon ---- */
+#site-footer.background {
+	background: var(--zs-maroon);
+	color: rgba(246, 237, 223, .78);
+	border-top: 3px solid var(--zs-gold);
+}
+#site-footer .block .block-title {
+	color: var(--zs-gold);
+}
+#site-footer ul li a,
+#site-footer ul li span,
+#site-footer .footer-bottom .copyright {
+	color: rgba(246, 237, 223, .78);
+}
+#site-footer ul li a:hover {
+	color: var(--zs-gold);
+}
+#site-footer .social-link li a {
+	border-color: rgba(220, 154, 67, .6);
+}
+#site-footer .social-link li a i {
+	color: var(--zs-ivory);
+}
+#site-footer .social-link li a:hover {
+	background: var(--zs-gold);
+	border-color: var(--zs-gold);
+}
+#site-footer .social-link li a:hover i {
+	color: var(--zs-maroon-deep);
+}
+#site-footer .footer-bottom {
+	background: var(--zs-maroon-deep);
+	border-top-color: rgba(220, 154, 67, .25);
+}
+
+/* ---- Back-to-top button ---- */
+/* Gold, so it stays visible over white pages AND the maroon footer */
+.back-top {
+	background: var(--zs-gold);
+	color: var(--zs-maroon-deep);
+}
+.back-top i {
+	color: var(--zs-maroon-deep);
+}
+.back-top:hover {
+	background: var(--zs-maroon);
+	color: var(--zs-ivory);
+}
+.back-top:hover i {
+	color: var(--zs-ivory);
+}
+
+/* ---- Search overlay results ---- */
+#zs-search-results li {
+	border-bottom-color: var(--zs-line) !important;
+}

@@ -1,0 +1,3 @@
+# Nothing in /database should ever be served to a browser
+# (SQL dumps, the CLI-only seeder).
+Require all denied

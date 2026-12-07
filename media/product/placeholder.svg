@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="600" fill="#f4f1ee"/>
+  <g fill="none" stroke="#cb8161" stroke-width="10" stroke-linejoin="round" opacity="0.6">
+    <path d="M210 240 L250 190 H350 L390 240 L300 360 Z"/>
+    <path d="M210 240 H390 M250 190 L280 240 L300 360 L320 240 L350 190"/>
+  </g>
+  <text x="300" y="430" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#a88" opacity="0.8">No product selected</text>
+</svg>
