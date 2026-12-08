@@ -105,7 +105,7 @@ $extra_scripts = ($extra_scripts ?? '') . '<script src="assets/js/product-popups
 						</div>
 						<div class="quickview-single-info">
 							<div class="product-content-detail entry-summary">
-								<h1 class="product-title entry-title" id="qv-name">Product Name</h1>
+								<h2 class="product-title entry-title" id="qv-name">Product Name</h2>
 								<div class="price-single">
 									<div class="price"><span id="qv-price"></span></div>
 								</div>

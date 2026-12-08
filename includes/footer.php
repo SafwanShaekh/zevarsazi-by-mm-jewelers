@@ -10,10 +10,14 @@
 							<div class="row">
 								<div class="col-lg-3 col-md-6 column-1">
 									<div class="block block-menu m-b-20">
-										<h2 class="block-title">Contact Us</h2>
+										<h2 class="block-title">Our Workshop</h2>
 										<div class="block-content">
 											<ul>
-												<li><span>WhatsApp:</span> <?php echo e(get_setting('whatsapp_number', '923158361634')); ?></li>
+												<?php $footerAddress = get_setting('store_address'); $footerPhone = store_phone(); ?>
+												<?php if ($footerAddress !== ''): ?><li><?php echo e($footerAddress); ?></li><?php endif; ?>
+												<?php if ($footerPhone !== ''): ?><li><span>Phone:</span> <a href="<?php echo e(phone_href($footerPhone)); ?>"><?php echo e($footerPhone); ?></a></li><?php endif; ?>
+												<li><span>WhatsApp:</span> <a href="<?php echo e(whatsapp_link()); ?>" target="_blank" rel="noopener"><?php echo e(whatsapp_display()); ?></a></li>
+												<li>Please call or message before visiting.</li>
 											</ul>
 										</div>
 									</div>
@@ -32,35 +36,43 @@
 								</div>
 								<div class="col-lg-3 col-md-6 column-2">
 									<div class="block block-menu">
-										<h2 class="block-title">Customer Services</h2>
+										<h2 class="block-title">Jewellery</h2>
 										<div class="block-content">
 											<ul>
-												<li><a href="contact">Contact Us</a></li>
-												<li><a href="faq">FAQ</a></li>
-												<li><a href="faq">Shipping &amp; Returns</a></li>
+												<li><a href="bridal-jewellery">Bridal Jewellery</a></li>
+												<?php foreach (array_slice(array_values(array_filter(get_categories(), function ($c) { return $c['slug'] !== BRIDAL_CATEGORY_SLUG; })), 0, 5) as $cat): ?>
+												<li><a href="<?php echo e(category_url($cat)); ?>"><?php echo e($cat['name']); ?></a></li>
+												<?php endforeach; ?>
+												<li><a href="mens-jewellery">Men's Jewellery</a></li>
+												<li><a href="shop">All Jewellery</a></li>
 											</ul>
 										</div>
 									</div>
 								</div>
 								<div class="col-lg-3 col-md-6 column-3">
 									<div class="block block-menu">
-										<h2 class="block-title">About Us</h2>
+										<h2 class="block-title">Services &amp; Help</h2>
 										<div class="block-content">
 											<ul>
-												<li><a href="about">Our Story</a></li>
-												<li><a href="./#testimonials">Testimonials</a></li>
+												<li><a href="custom-jewellery">Custom Jewellery</a></li>
+												<li><a href="jewellery-repair">Repair &amp; Restoration</a></li>
+												<li><a href="delivery-payment">Delivery, Payment &amp; After-Sales</a></li>
+												<li><a href="faq">FAQ</a></li>
+												<li><a href="contact">Contact Us</a></li>
 											</ul>
 										</div>
 									</div>
 								</div>
 								<div class="col-lg-3 col-md-6 column-4">
 									<div class="block block-menu">
-										<h2 class="block-title">Categories</h2>
+										<h2 class="block-title">About ZevarSazi</h2>
 										<div class="block-content">
 											<ul>
-												<?php foreach (array_slice(get_categories(), 0, 6) as $cat): ?>
-												<li><a href="shop?category[]=<?php echo (int)$cat['id']; ?>"><?php echo e($cat['name']); ?></a></li>
-												<?php endforeach; ?>
+												<li><a href="about">Our Story</a></li>
+												<li><a href="guides">Jewellery Guides</a></li>
+												<li><a href="guides/24k-vs-22k-vs-21k-gold">24K vs 22K vs 21K Gold</a></li>
+												<li><a href="guides/pakistani-bridal-jewellery-checklist">Bridal Jewellery Checklist</a></li>
+												<li><a href="./#testimonials">Customer Reviews</a></li>
 											</ul>
 										</div>
 									</div>
@@ -77,14 +89,12 @@
 							<div class="row">
 								<div class="col-md-6">
 									<div class="footer-left">
-										<p class="copyright">Copyright &copy; <?php echo date('Y'); ?> ZevarSazi. All Rights Reserved</p>
+										<p class="copyright">Copyright &copy; <?php echo date('Y'); ?> ZevarSazi by M.M Jewellery Manufacturers, Karachi. All rights reserved.</p>
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="footer-right">
-										<div class="block block-image">
-											<img width="309" height="32" src="media/payments.png" alt="">
-										</div>
+										<p class="copyright">We accept cash, JazzCash, Easypaisa and bank transfer.</p>
 									</div>
 								</div>
 							</div>

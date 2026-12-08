@@ -20,7 +20,9 @@ No framework, no Composer. Customers order through WhatsApp (there is no cart or
 4. From a terminal, run once: `php database/seed.php`.
    It asks you to choose the admin username and password (min. 10 characters)
    and adds sample categories and types. It disables itself after one run.
-5. Log in at `/admin/login.php`.
+5. Then import the site content: `mysql -u root -p --default-character-set=utf8mb4 zevarsazi < database/content_v4.sql`
+   (categories, materials, FAQs, testimonials, store details and the first guides).
+6. Log in at `/admin/login.php`.
 
 ## 2. Upgrading an existing installation
 
@@ -31,6 +33,16 @@ mysql -u root -p zevarsazi < database/migration_v3.sql
 ```
 
 (or phpMyAdmin → select the database → SQL tab → paste `database/migration_v3.sql` → Go)
+
+**Version 4 (SEO and content update).** Run these two files once, in this order:
+
+```
+mysql -u root -p zevarsazi < database/migration_v4.sql
+mysql -u root -p --default-character-set=utf8mb4 zevarsazi < database/content_v4.sql
+```
+
+`migration_v4.sql` adds the SEO fields (heading, intro, content, meta title and description) to categories and types; karat, weight, stones, "made for", bridal and SEO fields to products; and the `guides` table. It also moves the old "Bridal" type onto the product bridal switch and removes the Bridal and Casual types.
+`content_v4.sql` writes the real site content: 11 categories, 3 materials (Gold, Diamond, Silver), 18 FAQs, 4 testimonials, the store address, phone and `site_url`, and 3 guides. It updates rows by slug, so running it again is safe. It does **replace all FAQs and testimonials**, so if you have edited those in the admin panel, export them before running it again.
 
 This keeps all your data and:
 - converts the tables to `utf8mb4` so Urdu text and emoji are saved correctly,
@@ -46,7 +58,8 @@ This keeps all your data and:
 | Section | What it does |
 |---|---|
 | Products | Add/edit products, images, gallery, sale price, "Hot" badge, "Trending" toggle, show/hide price. SKUs are generated automatically. |
-| Categories / Types | Product taxonomy. Categories can have an image and appear in the homepage "Top Categories" carousel. |
+| Categories / Materials | Product taxonomy. Each has its own page (`/shop/earrings`, `/shop/gold-jewellery`) with a heading, intro, long description and search-engine title and description. Categories can have an image and appear in the homepage "Top Categories" carousel. |
+| Guides | Articles shown at `/guides`, with a cover image, excerpt, publish date (can be scheduled) and search-engine title and description. |
 | Reviews | Customer reviews stay hidden until approved. |
 | Testimonials | Customer feedback (e.g. from WhatsApp) shown on the homepage and About page. |
 | Contact Messages | Messages sent through the Contact page form. |

@@ -20,7 +20,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $rating  = max(1, min(5, (int)($_POST['rating'] ?? 5)));
         $status  = isset($_POST['status']) ? 1 : 0;
 
-        if ($name === '') $errors[] = 'Customer name is required.';
         if ($comment === '') $errors[] = 'Testimonial text is required.';
 
         $imageResult = handle_testimonial_image_upload('customer_image');
@@ -131,8 +130,9 @@ require __DIR__ . '/includes/header.php';
 				<?php if ($editTestimonial): ?><input type="hidden" name="id" value="<?php echo (int)$editTestimonial['id']; ?>"><?php endif; ?>
 
 				<div class="col-md-8">
-					<label class="form-label" for="t-name">Customer Name <span class="text-danger">*</span></label>
-					<input type="text" id="t-name" name="customer_name" class="form-control" required value="<?php echo e($editTestimonial['customer_name'] ?? ''); ?>">
+					<label class="form-label" for="t-name">Customer Name <span class="text-muted fw-normal">(optional)</span></label>
+					<input type="text" id="t-name" name="customer_name" class="form-control" value="<?php echo e($editTestimonial['customer_name'] ?? ''); ?>">
+					<div class="form-text">Only add a name if the customer agreed. Without a name, the website shows "ZevarSazi Customer".</div>
 				</div>
 				<div class="col-md-4">
 					<label class="form-label" for="t-rating">Rating</label>

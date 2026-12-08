@@ -10,12 +10,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $currency = trim($_POST['currency_symbol'] ?? 'Rs.');
         $perPage  = max(1, (int)($_POST['products_per_page'] ?? 12));
 
+        $badUrls = [];
         $hours     = trim($_POST['business_hours'] ?? '');
         $address   = trim($_POST['store_address'] ?? '');
+        $phone     = trim($_POST['store_phone'] ?? '');
+        $siteUrl   = rtrim(trim($_POST['site_url'] ?? ''), '/');
+        if ($siteUrl !== '' && !preg_match('~^https?://[^/\s]+$~i', $siteUrl)) { $badUrls[] = 'Website address'; $siteUrl = ''; }
         $facebook  = trim($_POST['facebook_url'] ?? '');
         $instagram = trim($_POST['instagram_url'] ?? '');
 
-        $badUrls = [];
         if ($facebook !== '' && safe_url($facebook) === '')   { $badUrls[] = 'Facebook';  $facebook = ''; }
         if ($instagram !== '' && safe_url($instagram) === '') { $badUrls[] = 'Instagram'; $instagram = ''; }
 
@@ -26,6 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'products_per_page' => $perPage,
             'business_hours'    => $hours,
             'store_address'     => $address,
+            'store_phone'       => $phone,
+            'site_url'          => $siteUrl,
             'facebook_url'      => $facebook,
             'instagram_url'     => $instagram,
         ] as $key => $value) {
@@ -33,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($badUrls) {
-            set_flash('Settings saved, but the ' . implode(' and ', $badUrls) . ' link was cleared: links must start with http:// or https://.', 'error');
+            set_flash('Settings saved, but the ' . implode(' and ', $badUrls) . ' link was cleared: it must start with http:// or https:// (website address: domain only, e.g. https://zevarsazi.com).', 'error');
         } else {
             set_flash('Settings updated successfully.');
         }
@@ -86,6 +91,12 @@ require __DIR__ . '/includes/header.php';
 						<div class="form-text">Used for the "Order Now" button. Include country code, digits only (no +, spaces or dashes).</div>
 					</div>
 
+					<div class="col-12">
+						<label class="form-label" for="s-siteurl">Website Address</label>
+						<input type="url" id="s-siteurl" name="site_url" class="form-control" value="<?php echo e(get_setting('site_url')); ?>" placeholder="https://zevarsazi.com">
+						<div class="form-text">Your live domain, without a slash at the end. Used for Google (canonical links, sitemap) and WhatsApp/Facebook link previews.</div>
+					</div>
+
 					<div class="col-sm-6">
 						<label class="form-label" for="s-currency">Currency Symbol</label>
 						<input type="text" id="s-currency" name="currency_symbol" class="form-control" value="<?php echo e(get_setting('currency_symbol')); ?>">
@@ -107,8 +118,14 @@ require __DIR__ . '/includes/header.php';
 
 					<div class="col-12">
 						<label class="form-label" for="s-address">Store Address</label>
-						<input type="text" id="s-address" name="store_address" class="form-control" value="<?php echo e(get_setting('store_address')); ?>" placeholder="e.g. Liberty Market, Lahore, Pakistan">
+						<input type="text" id="s-address" name="store_address" class="form-control" value="<?php echo e(get_setting('store_address')); ?>" placeholder="e.g. SB/14, Shahzada Building, Dawood Pota Road, Saddar, Karachi">
 						<div class="form-text">Shown as a map on the Contact page. Leave empty to hide the map.</div>
+					</div>
+
+					<div class="col-12">
+						<label class="form-label" for="s-phone">Phone Number</label>
+						<input type="text" id="s-phone" name="store_phone" class="form-control" value="<?php echo e(get_setting('store_phone')); ?>" placeholder="e.g. 0315-1182258">
+						<div class="form-text">Shown on the Contact page and in the footer, and given to Google as your business phone.</div>
 					</div>
 
 					<div class="col-md-6">

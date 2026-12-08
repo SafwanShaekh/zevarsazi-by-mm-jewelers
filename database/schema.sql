@@ -1,6 +1,7 @@
 -- ============================================================
 --  ZevarSazi - Database schema (fresh install)
---  Import into an empty database, then run:  php database/seed.php
+--  Import into an empty database, then import database/content_v4.sql
+--  (website copy) and run:  php database/seed.php
 --  (the seeder creates your admin login + sample categories/types).
 -- ============================================================
 
@@ -25,6 +26,12 @@ CREATE TABLE `categories` (
   `slug` varchar(120) NOT NULL,
   `image` varchar(255) DEFAULT NULL,
   `is_top` tinyint(1) NOT NULL DEFAULT 0,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `heading` varchar(150) DEFAULT NULL,
+  `intro` text DEFAULT NULL,
+  `content` mediumtext DEFAULT NULL,
+  `meta_title` varchar(70) DEFAULT NULL,
+  `meta_description` varchar(170) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `slug` (`slug`)
@@ -34,6 +41,12 @@ CREATE TABLE `types` (
   `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
   `slug` varchar(120) NOT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `heading` varchar(150) DEFAULT NULL,
+  `intro` text DEFAULT NULL,
+  `content` mediumtext DEFAULT NULL,
+  `meta_title` varchar(70) DEFAULT NULL,
+  `meta_description` varchar(170) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `slug` (`slug`)
@@ -46,11 +59,18 @@ CREATE TABLE `products` (
   `sku` varchar(60) NOT NULL,
   `category_id` int(10) UNSIGNED DEFAULT NULL,
   `type_id` int(10) UNSIGNED DEFAULT NULL,
+  `karat` varchar(20) DEFAULT NULL,
+  `weight` varchar(60) DEFAULT NULL,
+  `stones` varchar(255) DEFAULT NULL,
+  `audience` enum('women','men','unisex') NOT NULL DEFAULT 'women',
+  `is_bridal` tinyint(1) NOT NULL DEFAULT 0,
   `price` decimal(10,2) DEFAULT NULL,
   `sale_price` decimal(10,2) DEFAULT NULL,
   `show_price` tinyint(1) NOT NULL DEFAULT 1,
   `short_description` text DEFAULT NULL,
   `description` text DEFAULT NULL,
+  `meta_title` varchar(70) DEFAULT NULL,
+  `meta_description` varchar(170) DEFAULT NULL,
   `main_image` varchar(255) DEFAULT NULL,
   `hover_image` varchar(255) DEFAULT NULL,
   `is_hot` tinyint(1) NOT NULL DEFAULT 0,
@@ -64,6 +84,8 @@ CREATE TABLE `products` (
   KEY `type_id` (`type_id`),
   KEY `status_created` (`status`, `created_at`),
   KEY `featured_status` (`is_featured`, `status`),
+  KEY `bridal_status` (`is_bridal`, `status`),
+  KEY `audience_status` (`audience`, `status`),
   CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL,
   CONSTRAINT `products_ibfk_2` FOREIGN KEY (`type_id`) REFERENCES `types` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -137,6 +159,24 @@ CREATE TABLE `faqs` (
   PRIMARY KEY (`id`),
   KEY `category_id` (`category_id`),
   CONSTRAINT `faqs_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `faq_categories` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `guides` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` varchar(180) NOT NULL,
+  `slug` varchar(200) NOT NULL,
+  `excerpt` text DEFAULT NULL,
+  `body` mediumtext NOT NULL,
+  `cover_image` varchar(255) DEFAULT NULL,
+  `meta_title` varchar(70) DEFAULT NULL,
+  `meta_description` varchar(170) DEFAULT NULL,
+  `status` tinyint(1) NOT NULL DEFAULT 1,
+  `published_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug` (`slug`),
+  KEY `status_published` (`status`, `published_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `settings` (

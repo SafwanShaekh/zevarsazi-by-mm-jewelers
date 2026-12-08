@@ -98,8 +98,8 @@ echo "Log in at: /admin/login.php and keep your password somewhere safe.\n\n";
 
 // ---- Seed sample categories & types ----
 require_once __DIR__ . '/../includes/functions.php';
-$sampleCategories = ['Earrings', 'Necklaces', 'Bracelets', 'Rings'];
-$sampleTypes      = ['Gold', 'Silver', 'Bridal', 'Casual'];
+$sampleCategories = ['Bridal Sets', 'Necklace Sets', 'Locket Sets', 'Lockets & Pendants', 'Earrings', 'Rings', 'Bangles & Kangan', 'Bracelets', 'Chains', 'Nose Pins', 'Tikka & Jhoomar'];
+$sampleTypes      = ['Gold', 'Diamond', 'Silver'];
 
 function seed_taxonomy($pdo, $table, $names) {
     $check  = $pdo->prepare("SELECT id FROM $table WHERE slug = ?");

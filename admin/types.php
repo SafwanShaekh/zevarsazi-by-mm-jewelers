@@ -10,6 +10,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'create' || $action === 'update') {
         $name = trim($_POST['name'] ?? '');
         $id   = (int)($_POST['id'] ?? 0);
+        $seo = [
+            'sort_order'       => (int)($_POST['sort_order'] ?? 0),
+            'heading'          => trim($_POST['heading'] ?? '') ?: null,
+            'intro'            => trim($_POST['intro'] ?? '') ?: null,
+            'content'          => trim($_POST['content'] ?? '') ?: null,
+            'meta_title'       => mb_substr(trim($_POST['meta_title'] ?? ''), 0, 70) ?: null,
+            'meta_description' => mb_substr(trim($_POST['meta_description'] ?? ''), 0, 170) ?: null,
+        ];
 
         if ($name === '') {
             $errors[] = 'Type name is required.';
@@ -26,10 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             try {
                 if ($action === 'create') {
-                    $pdo->prepare('INSERT INTO types (name, slug) VALUES (?, ?)')->execute([$name, $slug]);
+                    $pdo->prepare('INSERT INTO types (name, slug, sort_order, heading, intro, content, meta_title, meta_description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute(array_merge([$name, $slug], array_values($seo)));
                     set_flash('Type added successfully.');
                 } else {
-                    $pdo->prepare('UPDATE types SET name = ?, slug = ? WHERE id = ?')->execute([$name, $slug, $id]);
+                    $pdo->prepare('UPDATE types SET name = ?, slug = ?, sort_order = ?, heading = ?, intro = ?, content = ?, meta_title = ?, meta_description = ? WHERE id = ?')->execute(array_merge([$name, $slug], array_values($seo), [$id]));
                     set_flash('Type updated successfully.');
                 }
                 header('Location: types?tab=' . ($action === 'create' ? 'add' : 'list'));
@@ -80,12 +88,12 @@ $totalPages = max(1, (int)ceil($total / $perPage));
 $offset = ($page - 1) * $perPage;
 
 $sql = "SELECT t.*, (SELECT COUNT(*) FROM products p WHERE p.type_id = t.id) AS product_count
-        FROM types t $whereSql ORDER BY t.name ASC LIMIT $perPage OFFSET $offset";
+        FROM types t $whereSql ORDER BY t.sort_order ASC, t.name ASC LIMIT $perPage OFFSET $offset";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $types = $stmt->fetchAll();
 
-$admin_page_title = 'Types';
+$admin_page_title = 'Materials (Types)';
 $admin_active = 'types';
 require __DIR__ . '/includes/header.php';
 ?>
@@ -113,7 +121,44 @@ require __DIR__ . '/includes/header.php';
 				<?php if ($editType): ?><input type="hidden" name="id" value="<?php echo (int)$editType['id']; ?>"><?php endif; ?>
 				<div class="col-md-6">
 					<label class="form-label" for="type-name">Type Name <span class="text-danger">*</span></label>
-					<input type="text" id="type-name" name="name" class="form-control" required value="<?php echo e($editType['name'] ?? ($_POST['name'] ?? '')); ?>" placeholder="e.g. Gold-Plated">
+					<input type="text" id="type-name" name="name" class="form-control" required value="<?php echo e($editType['name'] ?? ($_POST['name'] ?? '')); ?>" placeholder="e.g. Gold">
+					<div class="form-text">A material, e.g. Gold, Diamond or Silver. Its page address is shop/&lt;name&gt;-jewellery.</div>
+				</div>
+
+				<div class="col-md-6">
+					<label class="form-label" for="type-heading">Page Heading (H1)</label>
+					<input type="text" id="type-heading" name="heading" class="form-control" maxlength="150" value="<?php echo e($editType['heading'] ?? ''); ?>" placeholder="e.g. Gold Jewellery">
+					<div class="form-text">The main heading on this material's page. Leave empty to use the name.</div>
+				</div>
+
+				<div class="col-md-2">
+					<label class="form-label" for="type-sort">Sort Order</label>
+					<input type="number" id="type-sort" name="sort_order" class="form-control" value="<?php echo (int)($editType['sort_order'] ?? 0); ?>">
+					<div class="form-text">Lower numbers come first.</div>
+				</div>
+
+				<div class="col-12">
+					<label class="form-label" for="type-intro">Intro Text</label>
+					<textarea id="type-intro" name="intro" rows="3" class="form-control"><?php echo e($editType['intro'] ?? ''); ?></textarea>
+					<div class="form-text">One or two sentences shown above the products on this material's page.</div>
+				</div>
+
+				<div class="col-12">
+					<label class="form-label" for="type-content">Page Content (below the products)</label>
+					<textarea id="type-content" name="content" rows="8" class="form-control font-monospace" style="font-size:13px"><?php echo e($editType['content'] ?? ''); ?></textarea>
+					<div class="form-text">Longer text shown under the products. Simple HTML is allowed: &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;&lt;li&gt;, &lt;strong&gt;, &lt;a href=""&gt;.</div>
+				</div>
+
+				<div class="col-md-6">
+					<label class="form-label" for="type-mt">SEO Title</label>
+					<input type="text" id="type-mt" name="meta_title" class="form-control" maxlength="70" value="<?php echo e($editType['meta_title'] ?? ''); ?>">
+					<div class="form-text">Shown in Google results. Aim for 50–60 characters.</div>
+				</div>
+
+				<div class="col-md-6">
+					<label class="form-label" for="type-md">SEO Description</label>
+					<textarea id="type-md" name="meta_description" rows="2" class="form-control" maxlength="170"><?php echo e($editType['meta_description'] ?? ''); ?></textarea>
+					<div class="form-text">Shown under the title in Google results. Aim for 140–155 characters.</div>
 				</div>
 				<div class="col-12 d-flex gap-2">
 					<button type="submit" class="btn btn-primary"><i class="ri-save-3-line align-bottom me-1"></i><?php echo $editType ? 'Update Type' : 'Add Type'; ?></button>
@@ -148,7 +193,7 @@ require __DIR__ . '/includes/header.php';
 					<?php foreach ($types as $tp): ?>
 					<tr>
 						<td class="fw-medium"><?php echo e($tp['name']); ?></td>
-						<td class="text-muted"><?php echo e($tp['slug']); ?></td>
+						<td class="text-muted"><a href="<?php echo e('../' . type_url($tp)); ?>" target="_blank" rel="noopener"><?php echo e($tp['slug']); ?></a></td>
 						<td><span class="badge badge-soft-primary"><?php echo (int)$tp['product_count']; ?></span></td>
 						<td class="text-end">
 							<div class="actions">

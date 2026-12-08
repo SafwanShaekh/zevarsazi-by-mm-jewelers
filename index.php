@@ -2,7 +2,10 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$page_title_html = 'ZevarSazi – Jewelry Store';
+$page_title_html  = 'Gold &amp; Diamond Jewellery Manufacturer, Karachi | ZevarSazi';
+$meta_description = 'Bridal sets, necklaces, rings, bangles and earrings handcrafted in 21K, 22K and 24K gold and certified diamonds. Karachi manufacturers since 1970. Delivery across Pakistan.';
+$canonical_path   = '';
+$schema_items     = [website_schema()];
 $body_class      = 'home';
 $active_menu     = 'home';
 require __DIR__ . '/includes/header.php';
@@ -15,12 +18,12 @@ require __DIR__ . '/includes/header.php';
 										<div class="item slick-slide">
 											<div class="item-content">
 												<div class="content-image">
-													<img width="1920" height="1080" src="media/slider/1-1.jpg" alt="Image Slider">
+													<img width="1920" height="1080" src="media/slider/1-1.jpg" alt="">
 												</div>
 												<div class="item-info horizontal-start vertical-middle">
 													<div class="content">
-														<h2 class="title-slider">Discover a <br>world of jewelry</h2>
-														<a class="button-slider button button-white button-outline thick-border" href="shop">Explore Bestseller</a>
+														<h2 class="title-slider">Gold Bridal<br> Jewellery</h2>
+														<a class="button-slider button button-white button-outline thick-border" href="bridal-jewellery">Explore Bridal</a>
 													</div>
 												</div>
 											</div>
@@ -28,12 +31,12 @@ require __DIR__ . '/includes/header.php';
 										<div class="item slick-slide">
 											<div class="item-content">
 												<div class="content-image">
-													<img width="1920" height="1080" src="media/slider/1-2.jpg" alt="Image Slider">
+													<img width="1920" height="1080" src="media/slider/1-2.jpg" alt="">
 												</div>
 												<div class="item-info horizontal-start vertical-middle">
 													<div class="content">
-														<h2 class="title-slider">Discover the<br> Best of the Best</h2>
-														<a class="button-slider button button-white button-outline thick-border" href="shop">Explore Bestseller</a>
+														<h2 class="title-slider">Your Design,<br> Our Workshop</h2>
+														<a class="button-slider button button-white button-outline thick-border" href="custom-jewellery">Design Yours</a>
 													</div>
 												</div>
 											</div>
@@ -41,15 +44,29 @@ require __DIR__ . '/includes/header.php';
 										<div class="item slick-slide">
 											<div class="item-content">
 												<div class="content-image">
-													<img width="1920" height="1080" src="media/slider/1-3.jpg" alt="Image Slider">
+													<img width="1920" height="1080" src="media/slider/1-3.jpg" alt="">
 												</div>
 												<div class="item-info horizontal-start vertical-middle">
 													<div class="content">
-														<h2 class="title-slider">Oh,<br> Hello Newness!</h2>
-														<a class="button-slider button button-white button-outline thick-border" href="shop">Explore Bestseller</a>
+														<h2 class="title-slider">Real Gold.<br> Real Diamonds.</h2>
+														<a class="button-slider button button-white button-outline thick-border" href="shop">Shop Jewellery</a>
 													</div>
 												</div>
 											</div>
+										</div>
+									</div>
+								</div>
+							</section>
+
+							<section class="section section-padding m-b-70">
+								<div class="section-container">
+									<div class="zs-home-intro">
+										<h1>Gold &amp; Diamond Jewellery, Made in Karachi Since 1970</h1>
+										<p>ZevarSazi is the online home of M.M Jewellery Manufacturers. For more than fifty years our family has designed and made gold jewellery in our own workshop in Saddar, Karachi. Every bridal set, necklace, ring and bangle is made to order in 21K, 22K or 24K gold, silver and natural certified diamonds, and delivered anywhere in Pakistan.</p>
+										<div class="zs-home-intro-links">
+											<a class="button button-outline" href="bridal-jewellery">Bridal Jewellery</a>
+											<a class="button button-outline" href="shop">All Jewellery</a>
+											<a class="button button-outline" href="custom-jewellery">Custom Designs</a>
 										</div>
 									</div>
 								</div>
@@ -64,14 +81,14 @@ require __DIR__ . '/includes/header.php';
 												<div class="section-column left sm-m-b">
 													<div class="item item-product-cat">	
 														<div class="item-product-cat-content">
-															<a href="shop">
+															<a href="shop/rings">
 																<div class="item-image animation-horizontal">
-																	<img src="media/product/cat-8-1.jpg" alt="Shop Rings">
+																	<img src="media/product/cat-8-1.jpg" alt="Gold rings">
 																</div>
 															</a>
 															<div class="product-cat-content-info">
 																<h2 class="item-title">
-																	Shop Rings
+																	<a href="shop/rings">Gold Rings</a>
 																</h2>
 															</div>
 														</div>
@@ -83,14 +100,14 @@ require __DIR__ . '/includes/header.php';
 															<div class="section-column full m-b-15">
 																<div class="item item-product-cat">	
 																	<div class="item-product-cat-content">
-																		<a href="shop">
+																		<a href="shop/bracelets">
 																			<div class="item-image animation-horizontal">
-																				<img src="media/product/cat-8-2.jpg" alt="Shop Bracelets">
+																				<img src="media/product/cat-8-2.jpg" alt="Gold bracelets">
 																			</div>
 																		</a>
 																		<div class="product-cat-content-info">
 																			<h2 class="item-title">
-																				Shop Bracelets
+																				<a href="shop/bracelets">Bracelets</a>
 																			</h2>
 																		</div>
 																	</div>
@@ -101,14 +118,14 @@ require __DIR__ . '/includes/header.php';
 															<div class="section-column sm-m-b">
 																<div class="item item-product-cat">	
 																	<div class="item-product-cat-content">
-																		<a href="shop">
+																		<a href="shop/lockets-pendants">
 																			<div class="item-image animation-horizontal">
-																				<img src="media/product/cat-8-3.jpg" alt="Shop Necklaces">
+																				<img src="media/product/cat-8-3.jpg" alt="Gold pendant">
 																			</div>
 																		</a>
 																		<div class="product-cat-content-info">
 																			<h2 class="item-title">
-																				Shop Necklaces
+																				<a href="shop/lockets-pendants">Lockets &amp; Pendants</a>
 																			</h2>
 																		</div>
 																	</div>
@@ -117,14 +134,14 @@ require __DIR__ . '/includes/header.php';
 															<div class="section-column">
 																<div class="item item-product-cat">	
 																	<div class="item-product-cat-content">
-																		<a href="shop">
+																		<a href="shop/earrings">
 																			<div class="item-image animation-horizontal">
-																				<img src="media/product/cat-8-4.jpg" alt="Shop Earrings">
+																				<img src="media/product/cat-8-4.jpg" alt="Gold earrings">
 																			</div>
 																		</a>
 																		<div class="product-cat-content-info">
 																			<h2 class="item-title">
-																				Shop Earrings
+																				<a href="shop/earrings">Earrings</a>
 																			</h2>
 																		</div>
 																	</div>
@@ -138,12 +155,12 @@ require __DIR__ . '/includes/header.php';
 														<div class="item-product-cat-content">
 															<a href="shop">
 																<div class="item-image">
-																	<img src="media/product/cat-8-5.jpg" alt="Shop Charm">
+																	<img src="media/product/cat-8-5.jpg" alt="Woman wearing gold jewellery">
 																</div>
 															</a>
 															<div class="product-cat-content-info">
 																<h2 class="item-title">
-																	Shop Charm
+																	<a href="shop">All Jewellery</a>
 																</h2>
 															</div>
 														</div>
@@ -169,14 +186,14 @@ require __DIR__ . '/includes/header.php';
 														<?php foreach ($topCats as $cat): ?>
 														<div class="item item-product-cat slick-slide">
 															<div class="item-product-cat-content">
-																<a href="shop?category[]=<?php echo (int)$cat['id']; ?>">
+																<a href="<?php echo e(category_url($cat)); ?>">
 																	<div class="item-image animation-horizontal">
 																		<img width="258" height="258" src="<?php echo $cat['image'] ? e($cat['image']) : 'media/product/cat-1.jpg'; ?>" alt="<?php echo e($cat['name']); ?>">
 																	</div>
 																</a>
 																<div class="product-cat-content-info">
 																	<h2 class="item-title">
-																		<a href="shop?category[]=<?php echo (int)$cat['id']; ?>"><?php echo e($cat['name']); ?></a>
+																		<a href="<?php echo e(category_url($cat)); ?>"><?php echo e($cat['name']); ?></a>
 																	</h2>
 																</div>
 															</div>
@@ -197,7 +214,7 @@ require __DIR__ . '/includes/header.php';
 									<div class="row">
 										<div class="section-column left">
 											<div class="intro-wrap">
-												<h2 class="intro-title">Handcrafted<br> &amp; Ethically Sourced</h2>
+												<h2 class="intro-title">Made by Us,<br> Priced Fairly</h2>
 												<div class="intro-item">
 													<div class="icon">
 														<span class="wrap animation-horizontal">
@@ -205,8 +222,8 @@ require __DIR__ . '/includes/header.php';
 														</span>
 													</div>
 													<div class="content">
-														<h3 class="title">FAIR PRICING</h3>
-														<div class="text">Honest prices on every piece, with no hidden charges. Message us on WhatsApp and we will confirm the price and availability before you order.</div>
+														<h3 class="title">MANUFACTURER PRICES</h3>
+														<div class="text">We design and make every piece in our own workshop, so you pay for the gold, the stones and our making charges, with no showroom commission in between.</div>
 													</div>
 												</div>
 												<div class="intro-item">
@@ -216,18 +233,18 @@ require __DIR__ . '/includes/header.php';
 														</span>
 													</div>
 													<div class="content">
-														<h3 class="title">HIGH QUALITY</h3>
-														<div class="text">Every design is carefully selected and checked for finish, stones and fittings before it reaches you, so it looks as good in your hands as it does in the photos.</div>
+														<h3 class="title">REAL GOLD &amp; CERTIFIED DIAMONDS</h3>
+														<div class="text">Only 24K, 22K and 21K gold, silver and natural certified diamonds. Every piece comes with a receipt stating its weight and karat.</div>
 													</div>
 												</div>
 												<div class="intro-btn">
-													<a href="shop" class="button button-black button-arrow animation-horizontal">LEARN MORE</a>
+													<a href="about" class="button button-black button-arrow animation-horizontal">OUR STORY</a>
 												</div>
 											</div>
 										</div>
 										<div class="section-column right">
-											<a href="shop">
-												<img class="hover-opacity" width="820" height="674" src="media/banner/intro-1.jpg" alt="intro">
+											<a href="about">
+												<img class="hover-opacity" width="820" height="674" src="media/banner/intro-1.jpg" alt="Handcrafted gold jewellery">
 											</a>
 										</div>
 									</div>
@@ -245,7 +262,7 @@ require __DIR__ . '/includes/header.php';
 							        <!-- Block Products (Layout 2) -->
 							        <div class="block block-products layout-2 slider">
 							            <div class="block-widget-wrap">
-							                <div class="block-title"><h2>Trending Products</h2></div>
+							                <div class="block-title"><h2>Featured Designs</h2></div>
 							                <div class="block-content">
 							                    <div class="content-product-list slick-wrap">
 							                        <div class="slick-sliders products-list grid" data-slidestoscroll="true" data-dots="false" data-nav="1" data-columns4="1" data-columns3="2" data-columns2="2" data-columns1="3" data-columns1440="4" data-columns="4">
@@ -313,18 +330,18 @@ require __DIR__ . '/includes/header.php';
 														<div class="bg-banner">
 															<div class="banner-wrapper banners">
 																<div class="banner-image">
-																	<a href="shop">
-																		<img width="856" height="496" src="media/banner/banner-1-4.jpg" alt="Banner Image">
+																	<a href="custom-jewellery">
+																		<img width="856" height="496" src="media/banner/banner-1-4.jpg" alt="">
 																	</a>
 																</div>
 																<div class="banner-wrapper-infor">
 																	<div class="info">
 																		<div class="content">
-																			<h3 class="title-banner">Summer Collections</h3>
+																			<h3 class="title-banner">Custom Jewellery</h3>
 																			<div class="banner-image-description">
-																 		 		Freshwater pearl necklace and earrings
+																				Share a photo or an idea and we will make it in gold
 																			</div>
-																			<a class="button button-outline thick-border border-white button-arrow" href="shop">Explore</a>
+																			<a class="button button-outline thick-border border-white button-arrow" href="custom-jewellery">Design Yours</a>
 																		</div>
 																	</div>
 																</div>
@@ -337,18 +354,18 @@ require __DIR__ . '/includes/header.php';
 														<div class="bg-banner">
 															<div class="banner-wrapper banners">
 																<div class="banner-image">
-																	<a href="shop">
-																		<img width="856" height="496" src="media/banner/banner-1-5.jpg" alt="Banner Image">
+																	<a href="jewellery-repair">
+																		<img width="856" height="496" src="media/banner/banner-1-5.jpg" alt="">
 																	</a>
 																</div>
 																<div class="banner-wrapper-infor">
 																	<div class="info">
 																		<div class="content">
-																			<h3 class="title-banner"> Make It Memorable</h3>
+																			<h3 class="title-banner">Repair &amp; Restoration</h3>
 																			<div class="banner-image-description">
-																		 		Freshwater pearl necklace and earrings
+																				Polishing, resizing, stone setting and heirloom restoration
 																			</div>
-																			<a class="button button-outline thick-border border-white button-arrow" href="shop">Explore</a>
+																			<a class="button button-outline thick-border border-white button-arrow" href="jewellery-repair">Our Services</a>
 																		</div>
 																	</div>
 																</div>
@@ -365,6 +382,25 @@ require __DIR__ . '/includes/header.php';
 							<section class="section section-padding background-img bg-img-2 m-b-70 p-t-140 p-b-70 m-t-n-130">
 								<div class="section-container">
 									<?php $testimonials_heading = 'What Our Customers Say'; require __DIR__ . '/includes/testimonials-block.php'; ?>
+								</div>
+							</section>
+
+							<section class="section section-padding m-b-70">
+								<div class="section-container">
+									<div class="zs-collection-content zs-prose" style="margin-top:0;padding-top:0;border-top:0;">
+										<h2>Buying gold jewellery directly from the manufacturer</h2>
+										<p>M.M Jewellery Manufacturers was founded in 1970 by the late Mr. Sheikh Abdul Mateen. Today his sons run the workshop in Saddar, Karachi, and the third generation runs ZevarSazi so that families across Pakistan can order directly from the people who make the jewellery.</p>
+										<p>Because there is no showroom in between, you deal with us directly: you talk to the makers, choose the design, karat and weight, and pay manufacturer prices. Gold rates change every day, so we confirm the exact price when you are ready to order. Read <a href="guides/how-gold-jewellery-is-priced-in-pakistan">how gold jewellery is priced</a> to see what goes into a quote.</p>
+										<h3>What we make</h3>
+										<ul>
+											<li><a href="bridal-jewellery">Bridal jewellery</a>: complete bridal sets, necklace sets, tikka and jhoomar</li>
+											<li><a href="shop/necklace-sets">Necklace sets</a>, <a href="shop/locket-sets">locket sets</a> and <a href="shop/chains">gold chains</a></li>
+											<li><a href="shop/earrings">Earrings</a>, <a href="shop/rings">rings</a>, <a href="shop/nose-pins">nose pins</a> and <a href="shop/bangles-kangan">bangles &amp; kangan</a></li>
+											<li><a href="mens-jewellery">Men's rings and chains</a></li>
+										</ul>
+										<h3>How ordering works</h3>
+										<p>Send us a picture of a design from our collection, or your own idea, on WhatsApp. We confirm the karat, weight, price and timeline, agree the advance with you, and start work. Most pieces are ready in 3 to 5 working days, and we deliver across Pakistan by secure shipment. See <a href="delivery-payment">delivery &amp; payment</a> for details.</p>
+									</div>
 								</div>
 							</section>
 

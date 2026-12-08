@@ -48,7 +48,13 @@ $half = ceil($total_categories / 2);
 $col1_data = array_slice($faq_data, 0, $half);
 $col2_data = array_slice($faq_data, $half);
 
-$page_title_html = 'FAQ | ZevarSazi';
+$page_title_html  = 'Jewellery FAQ: Orders, Gold &amp; Delivery | ZevarSazi';
+$meta_description = 'Answers about custom orders, gold karats, certified diamonds, prices, payment, delivery across Pakistan, and repairs at ZevarSazi, Karachi jewellery manufacturers.';
+$canonical_path   = 'faq';
+$faqPairs = [];
+foreach ($faq_data as $fc) foreach ($fc['items'] as $it) $faqPairs[] = [$it['q'], $it['a']];
+$schema_items = [breadcrumb_schema([['Home', ''], ['FAQ', 'faq']])];
+if (!empty($faqPairs)) $schema_items[] = faq_schema($faqPairs);
 $body_class      = 'faq-page';
 require __DIR__ . '/includes/header.php';
 ?>
