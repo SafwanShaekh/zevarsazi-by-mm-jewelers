@@ -1,0 +1,8 @@
+# ZevarSazi - https://zevarsazi.com
+User-agent: *
+Disallow: /admin/
+Disallow: /actions/
+Disallow: /includes/
+Disallow: /database/
+
+Sitemap: https://zevarsazi.com/sitemap.xml

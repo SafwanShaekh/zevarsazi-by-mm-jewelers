@@ -9,8 +9,8 @@ $newsletterReturn = basename($_SERVER['SCRIPT_NAME']);
 <div class="block block-newsletter layout-2 one-col" id="newsletter">
 	<div class="block-widget-wrap">
 		<div class="newsletter-title-wrap">
-			<h2 class="newsletter-title">Latest From ZevarSazi!</h2>
-			<div class="newsletter-text">Sign up to hear about new arrivals and offers first.</div>
+			<h2 class="newsletter-title">New Designs From Our Workshop</h2>
+			<div class="newsletter-text">Sign up to hear about new designs and our latest jewellery guides.</div>
 		</div>
 		<form action="actions/subscribe" method="post" class="newsletter-form">
 			<input type="hidden" name="return" value="<?php echo e($newsletterReturn); ?>">

@@ -51,6 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $isHot      = isset($_POST['is_hot']) ? 1 : 0;
     $isFeatured = isset($_POST['is_featured']) ? 1 : 0;
     $status     = isset($_POST['status']) ? 1 : 0;
+    $karat      = in_array($_POST['karat'] ?? '', ['24K', '22K', '21K'], true) ? $_POST['karat'] : null;
+    $weight     = mb_substr(trim($_POST['weight'] ?? ''), 0, 60) ?: null;
+    $stones     = mb_substr(trim($_POST['stones'] ?? ''), 0, 255) ?: null;
+    $audience   = in_array($_POST['audience'] ?? '', ['women', 'men', 'unisex'], true) ? $_POST['audience'] : 'women';
+    $isBridal   = isset($_POST['is_bridal']) ? 1 : 0;
+    $metaTitle  = mb_substr(trim($_POST['meta_title'] ?? ''), 0, 70) ?: null;
+    $metaDesc   = mb_substr(trim($_POST['meta_description'] ?? ''), 0, 170) ?: null;
 
     if ($name === '') $errors[] = 'Product name is required.';
 
@@ -84,10 +91,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $hoverImagePath = $hoverImageResult['path'] ?? ($product['hover_image'] ?? null);
 
         if ($id) {
-            $sql = 'UPDATE products SET name=?, slug=?, sku=?, category_id=?, type_id=?, price=?, sale_price=?, show_price=?, short_description=?, description=?, main_image=?, hover_image=?, is_hot=?, is_featured=?, status=? WHERE id=?';
+            $sql = 'UPDATE products SET name=?, slug=?, sku=?, category_id=?, type_id=?, karat=?, weight=?, stones=?, audience=?, is_bridal=?, price=?, sale_price=?, show_price=?, short_description=?, description=?, meta_title=?, meta_description=?, main_image=?, hover_image=?, is_hot=?, is_featured=?, status=? WHERE id=?';
             $pdo->prepare($sql)->execute([
-                $name, $slug, $sku, $categoryId, $typeId, $price, $salePrice, $showPrice,
-                $shortDesc, $desc, $mainImagePath, $hoverImagePath, $isHot, $isFeatured, $status, $id
+                $name, $slug, $sku, $categoryId, $typeId, $karat, $weight, $stones, $audience, $isBridal, $price, $salePrice, $showPrice,
+                $shortDesc, $desc, $metaTitle, $metaDesc, $mainImagePath, $hoverImagePath, $isHot, $isFeatured, $status, $id
             ]);
             $productId = $id;
 
@@ -100,10 +107,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             set_flash('Product updated successfully.');
         } else {
-            $sql = 'INSERT INTO products (name, slug, sku, category_id, type_id, price, sale_price, show_price, short_description, description, main_image, hover_image, is_hot, is_featured, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+            $sql = 'INSERT INTO products (name, slug, sku, category_id, type_id, karat, weight, stones, audience, is_bridal, price, sale_price, show_price, short_description, description, meta_title, meta_description, main_image, hover_image, is_hot, is_featured, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
             $pdo->prepare($sql)->execute([
-                $name, $slug, $sku, $categoryId, $typeId, $price, $salePrice, $showPrice,
-                $shortDesc, $desc, $mainImagePath, $hoverImagePath, $isHot, $isFeatured, $status
+                $name, $slug, $sku, $categoryId, $typeId, $karat, $weight, $stones, $audience, $isBridal, $price, $salePrice, $showPrice,
+                $shortDesc, $desc, $metaTitle, $metaDesc, $mainImagePath, $hoverImagePath, $isHot, $isFeatured, $status
             ]);
             $productId = (int)$pdo->lastInsertId();
             set_flash('Product added successfully.');
@@ -165,6 +172,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'is_hot'            => $isHot,
         'is_featured'       => $isFeatured,
         'status'            => $status,
+        'karat'             => $karat,
+        'weight'            => $weight,
+        'stones'            => $stones,
+        'audience'          => $audience,
+        'is_bridal'         => $isBridal,
+        'meta_title'        => $metaTitle,
+        'meta_description'  => $metaDesc,
     ];
 } elseif ($product) {
     $form = $product;
@@ -173,6 +187,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'name' => '', 'category_id' => null, 'type_id' => null, 'price' => '', 'sale_price' => '',
         'show_price' => 1, 'short_description' => '', 'description' => '',
         'is_hot' => 0, 'is_featured' => 0, 'status' => 1,
+        'karat' => null, 'weight' => '', 'stones' => '', 'audience' => 'women', 'is_bridal' => 0,
+        'meta_title' => '', 'meta_description' => '',
     ];
 }
 
@@ -200,7 +216,8 @@ require __DIR__ . '/includes/header.php';
 					<div class="row g-3">
 						<div class="col-md-8">
 							<label class="form-label" for="pf-name">Product Name <span class="text-danger">*</span></label>
-							<input type="text" id="pf-name" name="name" class="form-control" required value="<?php echo e($form['name']); ?>">
+							<input type="text" id="pf-name" name="name" class="form-control" required value="<?php echo e($form['name']); ?>" placeholder="e.g. 22K Gold Bridal Jhumka – Ruby &amp; Pearl">
+							<div class="form-text">Describe the piece the way customers search: karat, material, item and style. The page address is made from the name.</div>
 						</div>
 						<div class="col-md-4">
 							<label class="form-label" for="pf-sku">SKU (auto-generated)</label>
@@ -222,6 +239,57 @@ require __DIR__ . '/includes/header.php';
 						<label class="form-label" for="pf-desc">Full Description</label>
 						<textarea id="pf-desc" name="description" rows="6" class="form-control"><?php echo e($form['description']); ?></textarea>
 						<div class="form-text">Shown in the Description tab of the product page.</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header"><h2 class="card-title">Jewellery Details</h2></div>
+				<div class="card-body">
+					<div class="row g-3">
+						<div class="col-md-4">
+							<label class="form-label" for="pf-karat">Karat</label>
+							<select id="pf-karat" name="karat" class="form-select">
+								<option value="">— Not specified —</option>
+								<?php foreach (['24K', '22K', '21K'] as $k): ?>
+									<option value="<?php echo $k; ?>" <?php echo ($form['karat'] ?? '') === $k ? 'selected' : ''; ?>><?php echo $k; ?></option>
+								<?php endforeach; ?>
+							</select>
+						</div>
+						<div class="col-md-4">
+							<label class="form-label" for="pf-weight">Approx. Weight</label>
+							<input type="text" id="pf-weight" name="weight" class="form-control" maxlength="60" value="<?php echo e($form['weight'] ?? ''); ?>" placeholder="e.g. 12 g, or 2.5 tola">
+						</div>
+						<div class="col-md-4">
+							<label class="form-label" for="pf-audience">Made For</label>
+							<select id="pf-audience" name="audience" class="form-select">
+								<?php foreach (['women' => 'Women', 'men' => 'Men', 'unisex' => 'Women & Men'] as $val => $label): ?>
+									<option value="<?php echo $val; ?>" <?php echo ($form['audience'] ?? 'women') === $val ? 'selected' : ''; ?>><?php echo $label; ?></option>
+								<?php endforeach; ?>
+							</select>
+							<div class="form-text">"Men" and "Women &amp; Men" products appear on the Men's Jewellery page.</div>
+						</div>
+						<div class="col-12">
+							<label class="form-label" for="pf-stones">Stones / Diamonds</label>
+							<input type="text" id="pf-stones" name="stones" class="form-control" maxlength="255" value="<?php echo e($form['stones'] ?? ''); ?>" placeholder="e.g. Natural diamonds (certified), rubies and pearls">
+						</div>
+					</div>
+					<div class="form-text mt-2">These details appear in a table on the product page. Shoppers often search for designs "with weight", so fill them in where you can.</div>
+				</div>
+			</div>
+
+			<div class="card">
+				<div class="card-header"><h2 class="card-title">Search Engine Listing (optional)</h2></div>
+				<div class="card-body">
+					<div class="mb-3">
+						<label class="form-label" for="pf-mt">SEO Title</label>
+						<input type="text" id="pf-mt" name="meta_title" class="form-control" maxlength="70" value="<?php echo e($form['meta_title'] ?? ''); ?>">
+						<div class="form-text">Leave empty to use "Product Name | ZevarSazi". Aim for 50–60 characters.</div>
+					</div>
+					<div>
+						<label class="form-label" for="pf-md">SEO Description</label>
+						<textarea id="pf-md" name="meta_description" rows="2" class="form-control" maxlength="170"><?php echo e($form['meta_description'] ?? ''); ?></textarea>
+						<div class="form-text">Leave empty to use the short description. Aim for 140–155 characters.</div>
 					</div>
 				</div>
 			</div>
@@ -283,7 +351,7 @@ require __DIR__ . '/includes/header.php';
 						<?php if (empty($categories)): ?><div class="form-text">No categories yet — <a href="categories">add one</a>.</div><?php endif; ?>
 					</div>
 					<div>
-						<label class="form-label" for="pf-type">Type</label>
+						<label class="form-label" for="pf-type">Material (Type)</label>
 						<select id="pf-type" name="type_id" class="form-select">
 							<option value="">— None —</option>
 							<?php foreach ($types as $tp): ?>
@@ -320,6 +388,10 @@ require __DIR__ . '/includes/header.php';
 					<div class="form-check form-switch">
 						<input class="form-check-input" type="checkbox" role="switch" name="status" value="1" id="pf-status" <?php echo ($form['status']) ? 'checked' : ''; ?>>
 						<label class="form-check-label" for="pf-status">Active (visible on website)</label>
+					</div>
+					<div class="form-check form-switch">
+						<input class="form-check-input" type="checkbox" role="switch" name="is_bridal" value="1" id="pf-bridal" <?php echo (!empty($form['is_bridal'])) ? 'checked' : ''; ?>>
+						<label class="form-check-label" for="pf-bridal">Bridal piece (show on the Bridal Jewellery page)</label>
 					</div>
 					<div class="form-check form-switch">
 						<input class="form-check-input" type="checkbox" role="switch" name="is_hot" value="1" id="pf-hot" <?php echo (!empty($form['is_hot'])) ? 'checked' : ''; ?>>

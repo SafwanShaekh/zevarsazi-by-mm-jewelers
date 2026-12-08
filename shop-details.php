@@ -8,6 +8,8 @@ $product = $slug ? get_product_by_slug($slug) : null;
 if (!$product) {
     http_response_code(404);
     $page_title_html = 'Product Not Found | ZevarSazi';
+    $meta_robots     = 'noindex,follow';
+    $canonical_path  = null;
     $body_class = 'shop';
     $active_menu = 'shop';
     require __DIR__ . '/includes/header.php';
@@ -30,7 +32,62 @@ $relatedStats = get_review_stats_bulk(array_column($related, 'id'));
 
 $reviewStatus = $_GET['review'] ?? '';
 
-$page_title_html = e($product['name']) . ' | ZevarSazi';
+$productCategory = $product['category_id'] ? get_category_by_id($product['category_id']) : null;
+$productType     = $product['type_id'] ? get_type_by_id($product['type_id']) : null;
+$productPath     = 'product/' . rawurlencode($product['slug']);
+
+// Specification rows shown under the description (only filled-in fields)
+$specs = [];
+if (!empty($product['karat']))  $specs['Gold karat'] = $product['karat'];
+if ($productType)               $specs['Material'] = $productType['name'];
+if (!empty($product['weight'])) $specs['Approx. weight'] = $product['weight'];
+if (!empty($product['stones'])) $specs['Stones'] = $product['stones'];
+if (!empty($product['audience'])) $specs['Made for'] = audience_label($product['audience']);
+$specs['Made to order'] = 'Usually ready in 3 to 5 working days';
+$specs['With every piece'] = 'Receipt stating weight and karat';
+
+// SEO
+$autoDescription = $product['name'];
+if (!empty($product['karat'])) $autoDescription .= ' in ' . $product['karat'] . ($productType && stripos($productType['name'], 'gold') !== false ? ' gold' : '');
+$autoDescription .= ', handcrafted by ZevarSazi, jewellery manufacturers in Karachi since 1970. ' . ($product['show_price'] ? 'Delivery across Pakistan.' : 'Price on request; delivery across Pakistan.');
+$page_title_html  = e(trim($product['meta_title'] ?? '') !== '' ? $product['meta_title'] : $product['name'] . ' | ZevarSazi');
+$meta_description = trim($product['meta_description'] ?? '') !== ''
+    ? $product['meta_description']
+    : meta_text($product['short_description'] ?: $autoDescription);
+$canonical_path = $productPath;
+$og_image       = $allImages[0];
+$og_type        = 'product';
+
+$productSchema = [
+    '@context'    => 'https://schema.org',
+    '@type'       => 'Product',
+    'name'        => $product['name'],
+    'image'       => array_map('absolute_asset', array_slice($allImages, 0, 5)),
+    'description' => meta_text($product['description'] ?: ($product['short_description'] ?: $autoDescription), 500),
+    'brand'       => ['@type' => 'Brand', 'name' => SITE_NAME],
+    'url'         => absolute_url($productPath),
+];
+if (!empty($product['sku']))  $productSchema['sku'] = $product['sku'];
+if ($productCategory)         $productSchema['category'] = $productCategory['name'];
+if ($productType)             $productSchema['material'] = trim(($product['karat'] ?? '') . ' ' . $productType['name']);
+if ($stats['count'] > 0) {
+    $productSchema['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => round($stats['avg'], 1), 'reviewCount' => $stats['count']];
+}
+if ($product['show_price']) {
+    $productSchema['offers'] = [
+        '@type'         => 'Offer',
+        'priceCurrency' => 'PKR',
+        'price'         => (string)effective_price($product),
+        'availability'  => 'https://schema.org/MadeToOrder',
+        'url'           => absolute_url($productPath),
+        'seller'        => ['@type' => 'Organization', 'name' => SITE_NAME],
+    ];
+}
+$crumbs = [['Home', ''], ['Jewellery', 'shop']];
+if ($productCategory) $crumbs[] = [$productCategory['name'], category_url($productCategory)];
+$crumbs[] = [$product['name'], $productPath];
+$schema_items = [$productSchema, breadcrumb_schema($crumbs)];
+
 $body_class      = 'shop';
 $active_menu     = 'shop';
 require __DIR__ . '/includes/header.php';
@@ -41,7 +98,7 @@ require __DIR__ . '/includes/header.php';
 			<h1 class="text-title-heading"><?php echo e($product['name']); ?></h1>
 		</div>
 		<div class="breadcrumbs">
-			<a href="./">Home</a><span class="delimiter"></span><a href="shop">Shop</a><span class="delimiter"></span><?php echo e($product['name']); ?>
+			<a href="./">Home</a><span class="delimiter"></span><a href="shop">Jewellery</a><span class="delimiter"></span><?php if ($productCategory): ?><a href="<?php echo e(category_url($productCategory)); ?>"><?php echo e($productCategory['name']); ?></a><span class="delimiter"></span><?php endif; ?><?php echo e($product['name']); ?>
 		</div>
 	</div>
 </div>
@@ -83,7 +140,7 @@ require __DIR__ . '/includes/header.php';
                     </div>
 
 						<div class="product-info col-lg-5 col-md-12 col-12 ">
-							<h1 class="title"><?php echo e($product['name']); ?></h1>
+							<h2 class="title"><?php echo e($product['name']); ?></h2>
 							<span class="price">
 								<?php if ($product['show_price']): ?>
 									<?php if (has_sale($product)): ?>
@@ -93,9 +150,10 @@ require __DIR__ . '/includes/header.php';
 										<ins><span><?php echo currency($product['price']); ?></span></ins>
 									<?php endif; ?>
 								<?php else: ?>
-									<ins><span>Contact Us to Inquire Price</span></ins>
+									<ins><span>Price on request</span></ins>
 								<?php endif; ?>
 							</span>
+							<p class="zs-price-note">Gold rates change daily, so we confirm the exact price on WhatsApp before you order.</p>
 							<div class="rating">
 								<div class="<?php echo star_class($stats['avg']); ?>"></div>
 								<div class="review-count">(<?php echo $stats['count']; ?><span> reviews</span>)</div>
@@ -105,6 +163,13 @@ require __DIR__ . '/includes/header.php';
 							</div>
 
 							<div class="buttons">
+								<table class="zs-spec-table">
+									<tbody>
+										<?php foreach ($specs as $label => $value): ?>
+										<tr><th scope="row"><?php echo e($label); ?></th><td><?php echo e($value); ?></td></tr>
+										<?php endforeach; ?>
+									</tbody>
+								</table>
 								<div class="btn-quick-buy" data-title="Order on WhatsApp">
 									<a href="<?php echo e(whatsapp_order_link($product)); ?>" target="_blank" rel="noopener" class="product-btn" style="display:inline-block;text-decoration:none;text-align:center;">Order Now</a>
 								</div>
@@ -113,10 +178,10 @@ require __DIR__ . '/includes/header.php';
 							<div class="product-meta">
 								<span class="sku-wrapper">SKU: <span class="sku"><?php echo e($product['sku']); ?></span></span>
 								<?php if ($product['category_id']): ?>
-								<span class="posted-in">Category: <a href="shop?category[]=<?php echo (int)$product['category_id']; ?>" rel="tag"><?php echo e(get_category_name($product['category_id'])); ?></a></span>
+								<span class="posted-in">Category: <a href="<?php echo e(category_url_by_id($product['category_id'])); ?>" rel="tag"><?php echo e(get_category_name($product['category_id'])); ?></a></span>
 								<?php endif; ?>
 								<?php if ($product['type_id']): ?>
-								<span class="tagged-as">Type: <a href="shop?type[]=<?php echo (int)$product['type_id']; ?>" rel="tag"><?php echo e(get_type_name($product['type_id'])); ?></a></span>
+								<span class="tagged-as">Material: <?php if ($productType): ?><a href="<?php echo e(type_url($productType)); ?>" rel="tag"><?php echo e($productType['name']); ?></a><?php else: ?><?php echo e(get_type_name($product['type_id'])); ?><?php endif; ?></span>
 								<?php endif; ?>
 							</div>
 						</div>

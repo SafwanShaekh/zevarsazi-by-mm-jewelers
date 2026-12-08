@@ -77,7 +77,7 @@ function get_categories() {
     global $pdo;
     static $cache = null;
     if ($cache === null) {
-        $cache = $pdo->query('SELECT * FROM categories ORDER BY name ASC')->fetchAll();
+        $cache = $pdo->query('SELECT * FROM categories ORDER BY sort_order ASC, name ASC')->fetchAll();
     }
     return $cache;
 }
@@ -87,7 +87,7 @@ function get_types() {
     global $pdo;
     static $cache = null;
     if ($cache === null) {
-        $cache = $pdo->query('SELECT * FROM types ORDER BY name ASC')->fetchAll();
+        $cache = $pdo->query('SELECT * FROM types ORDER BY sort_order ASC, name ASC')->fetchAll();
     }
     return $cache;
 }
@@ -126,6 +126,16 @@ function get_products($filters = [], $page = 1, $perPage = 12) {
         $in = implode(',', array_fill(0, count($filters['type']), '?'));
         $where[] = "type_id IN ($in)";
         foreach ($filters['type'] as $t) $params[] = $t;
+    }
+    if (!empty($filters['bridal'])) {
+        // Bridal collection: products flagged as bridal, plus everything in the Bridal Sets category.
+        $where[] = '(is_bridal = 1 OR category_id IN (SELECT id FROM categories WHERE slug = ?))';
+        $params[] = BRIDAL_CATEGORY_SLUG;
+    }
+    if (!empty($filters['audience'])) {
+        $in = implode(',', array_fill(0, count($filters['audience']), '?'));
+        $where[] = "audience IN ($in)";
+        foreach ($filters['audience'] as $a) $params[] = $a;
     }
     $search = normalize_search($filters['search'] ?? '');
     if ($search !== '') {
@@ -241,9 +251,9 @@ function product_url($product, $absolute = false) {
     return url('product/' . rawurlencode($product['slug']), $absolute);
 }
 
-/** Display price for cards/popups: the effective price, or "Contact Us" when hidden. */
+/** Display price for cards/popups: the effective price, or "Price on request" when hidden. */
 function display_price($product) {
-    return $product['show_price'] ? currency(effective_price($product)) : 'Contact Us';
+    return $product['show_price'] ? currency(effective_price($product)) : 'Price on request';
 }
 
 /**
@@ -415,6 +425,9 @@ function whatsapp_order_link($product) {
     if ($category) {
         $message .= "Category: " . $category . "\n";
     }
+    if (!empty($product['karat'])) {
+        $message .= "Karat: " . $product['karat'] . "\n";
+    }
     $message .= "\nKindly share the availability and price details. Thank you.";
 
     return 'https://wa.me/' . $number . '?text=' . rawurlencode($message);
@@ -489,7 +502,145 @@ function like_escape($s) {
 /** Shop page URL with the current filters, a new page number and optional overrides. */
 function pagination_url($page, $extraParams = [], $path = 'shop') {
     $params = $_GET;
-    $params['page'] = $page;
+    unset($params['collection'], $params['landing']); // set by the clean-URL rewrite, already in $path
+    if ($page <= 1) unset($params['page']); else $params['page'] = $page;
     foreach ($extraParams as $k => $v) $params[$k] = $v;
-    return url($path) . '?' . http_build_query($params);
+    $query = http_build_query($params);
+    return url($path) . ($query !== '' ? '?' . $query : '');
 }
+
+/* ============================================================
+ *  Collections (category / material landing pages), guides,
+ *  store details and absolute URLs
+ * ============================================================ */
+
+/** The "Bridal Sets" category is shown on the /bridal-jewellery page instead of /shop/bridal-sets. */
+const BRIDAL_CATEGORY_SLUG = 'bridal-sets';
+
+/** Clean URL of a category page: shop/<slug> (Bridal Sets -> bridal-jewellery). */
+function category_url($category, $absolute = false) {
+    if ($category['slug'] === BRIDAL_CATEGORY_SLUG) return url('bridal-jewellery', $absolute);
+    return url('shop/' . rawurlencode($category['slug']), $absolute);
+}
+
+/** Clean URL of a material (type) page: shop/<slug>-jewellery, e.g. shop/gold-jewellery. */
+function type_url($type, $absolute = false) {
+    $slug = $type['slug'];
+    if (substr($slug, -10) !== '-jewellery') $slug .= '-jewellery';
+    return url('shop/' . rawurlencode($slug), $absolute);
+}
+
+function get_category_by_id($id) {
+    foreach (get_categories() as $c) if ((int)$c['id'] === (int)$id) return $c;
+    return null;
+}
+
+function get_type_by_id($id) {
+    foreach (get_types() as $t) if ((int)$t['id'] === (int)$id) return $t;
+    return null;
+}
+
+/** Category URL by id, or the plain shop URL if the category no longer exists. */
+function category_url_by_id($id) {
+    $c = get_category_by_id($id);
+    return $c ? category_url($c) : url('shop');
+}
+
+/**
+ * Resolves the {slug} of a shop/{slug} URL.
+ * Returns ['kind' => 'category'|'type', 'row' => [...]] or null.
+ */
+function find_collection($slug) {
+    $slug = (string)$slug;
+    foreach (get_categories() as $c) {
+        if ($c['slug'] === $slug) return ['kind' => 'category', 'row' => $c];
+    }
+    foreach (get_types() as $t) {
+        if ($slug === $t['slug'] . '-jewellery' || ($slug === $t['slug'] && substr($slug, -10) === '-jewellery')) {
+            return ['kind' => 'type', 'row' => $t];
+        }
+    }
+    return null;
+}
+
+/** Published guides, newest first. */
+function get_guides($limit = 12, $offset = 0) {
+    global $pdo;
+    $stmt = $pdo->prepare('SELECT * FROM guides WHERE status = 1 AND published_at <= NOW() ORDER BY published_at DESC LIMIT ' . (int)$limit . ' OFFSET ' . (int)$offset);
+    $stmt->execute();
+    return $stmt->fetchAll();
+}
+
+function count_guides() {
+    global $pdo;
+    return (int)$pdo->query('SELECT COUNT(*) FROM guides WHERE status = 1 AND published_at <= NOW()')->fetchColumn();
+}
+
+function get_guide_by_slug($slug) {
+    global $pdo;
+    $stmt = $pdo->prepare('SELECT * FROM guides WHERE slug = ? AND status = 1 AND published_at <= NOW()');
+    $stmt->execute([$slug]);
+    return $stmt->fetch();
+}
+
+function guide_url($guide, $absolute = false) {
+    return url('guides/' . rawurlencode($guide['slug']), $absolute);
+}
+
+/**
+ * Absolute public URL (for canonical tags, sitemaps and social previews).
+ * Uses the "site_url" setting (e.g. https://zevarsazi.com) when set,
+ * otherwise the address the site is being visited on.
+ */
+function absolute_url($path = '') {
+    $path = ltrim((string)$path, '/');
+    if ($path === './') $path = '';
+    $base = rtrim(get_setting('site_url', ''), '/');
+    if ($base === '') {
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $host = preg_replace('/[^A-Za-z0-9.:\-]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
+        $base = ($https ? 'https' : 'http') . '://' . $host . rtrim(BASE_PATH, '/');
+    }
+    return $base . '/' . $path;
+}
+
+/** Store phone as shown on the site, and as a tel: link (Pakistani numbers -> +92). */
+function store_phone() {
+    return trim(get_setting('store_phone', ''));
+}
+
+function phone_href($phone) {
+    $digits = preg_replace('/\D/', '', (string)$phone);
+    if ($digits === '') return '';
+    if (strpos($digits, '0') === 0) $digits = '92' . substr($digits, 1);
+    return 'tel:+' . $digits;
+}
+
+/** WhatsApp number in international format (digits only). */
+function whatsapp_number() {
+    return preg_replace('/\D/', '', get_setting('whatsapp_number', '923158361634'));
+}
+
+/** WhatsApp chat link, optionally with a pre-filled message. */
+function whatsapp_link($message = '') {
+    $link = 'https://wa.me/' . whatsapp_number();
+    return $message !== '' ? $link . '?text=' . rawurlencode($message) : $link;
+}
+
+/** "+92 315 8361634" style display for a WhatsApp number. */
+function whatsapp_display() {
+    $n = whatsapp_number();
+    if (strlen($n) === 12 && strpos($n, '92') === 0) {
+        return '+92 ' . substr($n, 2, 3) . ' ' . substr($n, 5);
+    }
+    return '+' . $n;
+}
+
+/** Human label for a product's "for" field. */
+function audience_label($audience) {
+    return ['women' => 'Women', 'men' => 'Men', 'unisex' => 'Women & Men'][$audience] ?? '';
+}
+
+// Public-site SEO helpers (meta tags, JSON-LD). Admin pages never call them.
+require_once __DIR__ . '/seo.php';

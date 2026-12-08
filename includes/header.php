@@ -4,12 +4,14 @@
  * Expects (optionally) the following variables to be set before including:
  *   $page_title_html   - HTML for <title> tag
  *   $body_class        - extra class(es) for <body> (e.g. "home")
- *   $active_menu       - 'home' | 'shop' | 'about' | 'contact'
+ *   $active_menu       - 'home' | 'shop' | 'bridal' | 'services' | 'guides' | 'about' | 'contact'
+ * plus the SEO variables described in includes/seo.php.
  */
 if (!isset($pdo)) {
     require_once __DIR__ . '/config.php';
     require_once __DIR__ . '/functions.php';
 }
+require_once __DIR__ . '/seo.php';
 $active_menu = $active_menu ?? '';
 $body_class  = $body_class ?? '';
 ?>
@@ -22,7 +24,7 @@ $body_class  = $body_class ?? '';
 	<base href="<?php echo e(BASE_PATH); ?>">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title><?php echo isset($page_title_html) ? $page_title_html : 'ZevarSazi – Jewelry Store'; ?></title>
+<?php render_seo_head(); ?>
 
 	<link rel="shortcut icon" type="image/x-icon" href="media/favicon.png">
 
@@ -60,7 +62,7 @@ $body_class  = $body_class ?? '';
 							<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6 header-center">
 								<div class="site-logo">
 									<a href="./">
-										<img width="400" height="79" src="media/logo.png" alt="ZevarSazi" />
+										<img width="400" height="79" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
 									</a>
 								</div>
 							</div>
@@ -91,27 +93,42 @@ $body_class  = $body_class ?? '';
 									<div class="site-navigation left">
 										<nav>
 											<ul class="menu">
-												<li class="level-0 menu-item <?php echo $active_menu === 'home' ? 'current-menu-item' : ''; ?>">
-													<a href="./"><span>Home</span></a>
+												<li class="level-0 menu-item menu-item-has-children <?php echo $active_menu === 'shop' ? 'current-menu-item' : ''; ?>">
+													<a href="shop"><span class="menu-item-text">Shop</span></a>
+													<ul class="sub-menu">
+														<li class="level-1 menu-item"><a href="shop"><span class="menu-item-text">All Jewellery</span></a></li>
+														<?php foreach (get_categories() as $navCat): ?>
+														<li class="level-1 menu-item"><a href="<?php echo e(category_url($navCat)); ?>"><span class="menu-item-text"><?php echo e($navCat['name']); ?></span></a></li>
+														<?php endforeach; ?>
+														<li class="level-1 menu-item"><a href="mens-jewellery"><span class="menu-item-text">Men's Jewellery</span></a></li>
+													</ul></li>
+												<li class="level-0 menu-item <?php echo $active_menu === 'bridal' ? 'current-menu-item' : ''; ?>">
+													<a href="bridal-jewellery"><span class="menu-item-text">Bridal</span></a>
 												</li>
-												<li class="level-0 menu-item <?php echo $active_menu === 'shop' ? 'current-menu-item' : ''; ?>">
-													<a href="shop"><span>Shop</span></a>
-												</li>
+												<li class="level-0 menu-item menu-item-has-children <?php echo $active_menu === 'services' ? 'current-menu-item' : ''; ?>">
+													<a href="custom-jewellery"><span class="menu-item-text">Services</span></a>
+													<ul class="sub-menu">
+														<li class="level-1 menu-item"><a href="custom-jewellery"><span class="menu-item-text">Custom Jewellery</span></a></li>
+														<li class="level-1 menu-item"><a href="jewellery-repair"><span class="menu-item-text">Repair &amp; Restoration</span></a></li>
+													</ul></li>
 											</ul>
 										</nav>
 									</div>
 
 									<div class="site-logo">
 										<a href="./">
-											<img width="400" height="79" src="media/logo.png" alt="ZevarSazi" />
+											<img width="400" height="79" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
 										</a>
 									</div>
 
 									<div class="site-navigation right">
 										<nav>
 											<ul class="menu">
+												<li class="level-0 menu-item <?php echo $active_menu === 'guides' ? 'current-menu-item' : ''; ?>">
+													<a href="guides"><span class="menu-item-text">Guides</span></a>
+												</li>
 												<li class="level-0 menu-item <?php echo $active_menu === 'about' ? 'current-menu-item' : ''; ?>">
-													<a href="about"><span>About</span></a>
+													<a href="about"><span class="menu-item-text">About</span></a>
 												</li>
 												<li class="level-0 menu-item <?php echo $active_menu === 'contact' ? 'current-menu-item' : ''; ?>">
 													<a href="contact"><span class="menu-item-text">Contact</span></a>
@@ -124,10 +141,36 @@ $body_class  = $body_class ?? '';
 									     mobile off-canvas drawer so every page link is available there). -->
 									<nav id="main-navigation" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
 										<ul id="menu-main-menu" class="menu">
-											<li class="level-0 menu-item <?php echo $active_menu === 'home' ? 'current-menu-item' : ''; ?>"><a href="./"><span>Home</span></a></li>
-											<li class="level-0 menu-item <?php echo $active_menu === 'shop' ? 'current-menu-item' : ''; ?>"><a href="shop"><span>Shop</span></a></li>
-											<li class="level-0 menu-item <?php echo $active_menu === 'about' ? 'current-menu-item' : ''; ?>"><a href="about"><span>About</span></a></li>
-											<li class="level-0 menu-item <?php echo $active_menu === 'contact' ? 'current-menu-item' : ''; ?>"><a href="contact"><span>Contact</span></a></li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'home' ? 'current-menu-item' : ''; ?>">
+												<a href="./"><span class="menu-item-text">Home</span></a>
+											</li>
+											<li class="level-0 menu-item menu-item-has-children <?php echo $active_menu === 'shop' ? 'current-menu-item' : ''; ?>">
+												<a href="shop"><span class="menu-item-text">Shop</span></a>
+												<ul class="sub-menu">
+													<li class="level-1 menu-item"><a href="shop"><span class="menu-item-text">All Jewellery</span></a></li>
+													<?php foreach (get_categories() as $navCat): ?>
+													<li class="level-1 menu-item"><a href="<?php echo e(category_url($navCat)); ?>"><span class="menu-item-text"><?php echo e($navCat['name']); ?></span></a></li>
+													<?php endforeach; ?>
+													<li class="level-1 menu-item"><a href="mens-jewellery"><span class="menu-item-text">Men's Jewellery</span></a></li>
+												</ul></li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'bridal' ? 'current-menu-item' : ''; ?>">
+												<a href="bridal-jewellery"><span class="menu-item-text">Bridal</span></a>
+											</li>
+											<li class="level-0 menu-item menu-item-has-children <?php echo $active_menu === 'services' ? 'current-menu-item' : ''; ?>">
+												<a href="custom-jewellery"><span class="menu-item-text">Services</span></a>
+												<ul class="sub-menu">
+													<li class="level-1 menu-item"><a href="custom-jewellery"><span class="menu-item-text">Custom Jewellery</span></a></li>
+													<li class="level-1 menu-item"><a href="jewellery-repair"><span class="menu-item-text">Repair &amp; Restoration</span></a></li>
+												</ul></li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'guides' ? 'current-menu-item' : ''; ?>">
+												<a href="guides"><span class="menu-item-text">Guides</span></a>
+											</li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'about' ? 'current-menu-item' : ''; ?>">
+												<a href="about"><span class="menu-item-text">About</span></a>
+											</li>
+											<li class="level-0 menu-item <?php echo $active_menu === 'contact' ? 'current-menu-item' : ''; ?>">
+												<a href="contact"><span class="menu-item-text">Contact</span></a>
+											</li>
 										</ul>
 									</nav>
 								</div>
@@ -148,7 +191,7 @@ $body_class  = $body_class ?? '';
 						<button id="searchsubmit" class="btn" type="submit">
 							<i class="icon-search"></i>
 						</button>
-						<input type="text" autocomplete="off" value="" name="search" id="zs-search-input" class="input-search s" placeholder="Search products...">
+						<input type="text" autocomplete="off" value="" name="search" id="zs-search-input" class="input-search s" placeholder="Search jewellery..." aria-label="Search jewellery">
 						<div class="content-menu_search">
 							<label id="zs-search-label">Top Picks</label>
 							<ul id="zs-search-results" class="menu"></ul>

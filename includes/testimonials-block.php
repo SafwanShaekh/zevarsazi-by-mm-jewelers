@@ -24,18 +24,21 @@ if (empty($testimonials)) return;
 									</div>
 								</div>
 								<?php if (!empty($t['title'])): ?>
-								<h2 class="testimonial-title">"<?php echo e($t['title']); ?>"</h2>
+								<h3 class="testimonial-title">"<?php echo e($t['title']); ?>"</h3>
 								<?php endif; ?>
 								<div class="testimonial-excerpt">
 									<?php echo e($t['comment']); ?>
 								</div>
 							</div>
+							<?php $tName = trim((string)$t['customer_name']) !== '' ? $t['customer_name'] : 'ZevarSazi Customer'; ?>
 							<div class="testimonial-image image-position-top">
+								<?php if (!empty($t['customer_image'])): ?>
 								<div class="thumbnail">
-									<img width="110" height="110" src="<?php echo $t['customer_image'] ? e($t['customer_image']) : 'media/testimonial/1.jpg'; ?>" alt="<?php echo e($t['customer_name']); ?>">
+									<img width="110" height="110" src="<?php echo e($t['customer_image']); ?>" alt="<?php echo e($tName); ?>" loading="lazy">
 								</div>
+								<?php endif; ?>
 								<div class="testimonial-info">
-									<h2 class="testimonial-customer-name"><?php echo e($t['customer_name']); ?></h2>
+									<h3 class="testimonial-customer-name"><?php echo e($tName); ?></h3>
 								</div>
 							</div>
 						</div>

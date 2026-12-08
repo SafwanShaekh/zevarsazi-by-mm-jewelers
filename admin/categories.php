@@ -17,6 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $name  = trim($_POST['name'] ?? '');
         $id    = (int)($_POST['id'] ?? 0);
         $isTop = isset($_POST['is_top']) ? 1 : 0;
+        $seo = [
+            'sort_order'       => (int)($_POST['sort_order'] ?? 0),
+            'heading'          => trim($_POST['heading'] ?? '') ?: null,
+            'intro'            => trim($_POST['intro'] ?? '') ?: null,
+            'content'          => trim($_POST['content'] ?? '') ?: null,
+            'meta_title'       => mb_substr(trim($_POST['meta_title'] ?? ''), 0, 70) ?: null,
+            'meta_description' => mb_substr(trim($_POST['meta_description'] ?? ''), 0, 170) ?: null,
+        ];
 
         if ($name === '') {
             $errors[] = 'Category name is required.';
@@ -43,8 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 if ($action === 'create') {
                     $imagePath = $imageResult['path'] ?? null;
-                    $stmt = $pdo->prepare('INSERT INTO categories (name, slug, image, is_top) VALUES (?, ?, ?, ?)');
-                    $stmt->execute([$name, $slug, $imagePath, $isTop]);
+                    $stmt = $pdo->prepare('INSERT INTO categories (name, slug, image, is_top, sort_order, heading, intro, content, meta_title, meta_description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+                    $stmt->execute(array_merge([$name, $slug, $imagePath, $isTop], array_values($seo)));
                     set_flash('Category added successfully.');
                 } else {
                     $existing = $pdo->prepare('SELECT image FROM categories WHERE id = ?');
@@ -52,8 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $row = $existing->fetch();
                     $imagePath = $imageResult['path'] ?? ($row['image'] ?? null);
 
-                    $stmt = $pdo->prepare('UPDATE categories SET name = ?, slug = ?, image = ?, is_top = ? WHERE id = ?');
-                    $stmt->execute([$name, $slug, $imagePath, $isTop, $id]);
+                    $stmt = $pdo->prepare('UPDATE categories SET name = ?, slug = ?, image = ?, is_top = ?, sort_order = ?, heading = ?, intro = ?, content = ?, meta_title = ?, meta_description = ? WHERE id = ?');
+                    $stmt->execute(array_merge([$name, $slug, $imagePath, $isTop], array_values($seo), [$id]));
                     if (isset($imageResult['path'])) delete_upload($row['image'] ?? null);
                     set_flash('Category updated successfully.');
                 }
@@ -117,7 +125,7 @@ $totalPages = max(1, (int)ceil($total / $perPage));
 $offset = ($page - 1) * $perPage;
 
 $sql = "SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) AS product_count
-        FROM categories c $whereSql ORDER BY c.name ASC LIMIT $perPage OFFSET $offset";
+        FROM categories c $whereSql ORDER BY c.sort_order ASC, c.name ASC LIMIT $perPage OFFSET $offset";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $categories = $stmt->fetchAll();
@@ -152,6 +160,43 @@ require __DIR__ . '/includes/header.php';
 				<div class="col-md-6">
 					<label class="form-label" for="cat-name">Category Name <span class="text-danger">*</span></label>
 					<input type="text" id="cat-name" name="name" class="form-control" required value="<?php echo e($editCategory['name'] ?? ($_POST['name'] ?? '')); ?>" placeholder="e.g. Earrings">
+					<div class="form-text">The page address is made from the name (e.g. shop/earrings). Renaming a category changes its address.</div>
+				</div>
+
+				<div class="col-md-6">
+					<label class="form-label" for="cat-heading">Page Heading (H1)</label>
+					<input type="text" id="cat-heading" name="heading" class="form-control" maxlength="150" value="<?php echo e($editCategory['heading'] ?? ''); ?>" placeholder="e.g. Gold & Diamond Earrings">
+					<div class="form-text">The main heading on this category's page. Leave empty to use the name.</div>
+				</div>
+
+				<div class="col-md-2">
+					<label class="form-label" for="cat-sort">Sort Order</label>
+					<input type="number" id="cat-sort" name="sort_order" class="form-control" value="<?php echo (int)($editCategory['sort_order'] ?? 0); ?>">
+					<div class="form-text">Lower numbers come first.</div>
+				</div>
+
+				<div class="col-12">
+					<label class="form-label" for="cat-intro">Intro Text</label>
+					<textarea id="cat-intro" name="intro" rows="3" class="form-control"><?php echo e($editCategory['intro'] ?? ''); ?></textarea>
+					<div class="form-text">One or two sentences shown above the products on this category's page.</div>
+				</div>
+
+				<div class="col-12">
+					<label class="form-label" for="cat-content">Page Content (below the products)</label>
+					<textarea id="cat-content" name="content" rows="8" class="form-control font-monospace" style="font-size:13px"><?php echo e($editCategory['content'] ?? ''); ?></textarea>
+					<div class="form-text">Longer text shown under the products. Simple HTML is allowed: &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;&lt;li&gt;, &lt;strong&gt;, &lt;a href=""&gt;.</div>
+				</div>
+
+				<div class="col-md-6">
+					<label class="form-label" for="cat-mt">SEO Title</label>
+					<input type="text" id="cat-mt" name="meta_title" class="form-control" maxlength="70" value="<?php echo e($editCategory['meta_title'] ?? ''); ?>">
+					<div class="form-text">Shown in Google results. Aim for 50–60 characters.</div>
+				</div>
+
+				<div class="col-md-6">
+					<label class="form-label" for="cat-md">SEO Description</label>
+					<textarea id="cat-md" name="meta_description" rows="2" class="form-control" maxlength="170"><?php echo e($editCategory['meta_description'] ?? ''); ?></textarea>
+					<div class="form-text">Shown under the title in Google results. Aim for 140–155 characters.</div>
 				</div>
 
 				<div class="col-12">
@@ -204,7 +249,7 @@ require __DIR__ . '/includes/header.php';
 					<tr>
 						<td><img class="thumb" src="<?php echo $cat['image'] ? '../' . e($cat['image']) : '../media/product/cat-1.jpg'; ?>" alt=""></td>
 						<td class="fw-medium"><?php echo e($cat['name']); ?></td>
-						<td class="text-muted"><?php echo e($cat['slug']); ?></td>
+						<td class="text-muted"><a href="<?php echo e('../' . category_url($cat)); ?>" target="_blank" rel="noopener"><?php echo e($cat['slug']); ?></a></td>
 						<td><span class="badge badge-soft-primary"><?php echo (int)$cat['product_count']; ?></span></td>
 						<td>
 							<form method="post" class="m-0">

@@ -37,8 +37,8 @@ DirectoryIndex index.php
     RewriteRule ^shop-grid-fullwidth\.php$ %{ENV:BASE}shop [R=301,L,NE]
 
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-    RewriteCond %{THE_REQUEST} \s[^?\s]*/page-(about|contact|faq)\.php[\s?]
-    RewriteRule ^page-(about|contact|faq)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)\.php[\s?]
+    RewriteRule ^page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
 
     # .../index.php -> .../   (site home and /admin/)
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
@@ -55,8 +55,17 @@ DirectoryIndex index.php
 
     # ---- 2) Map clean URLs to the real PHP files (internal, invisible) ----
     RewriteRule ^shop/?$ shop-grid-fullwidth.php [L,QSA]
+    # Category and material pages, e.g. shop/earrings, shop/gold-jewellery
+    RewriteRule ^shop/([^/]+)/?$ shop-grid-fullwidth.php?collection=$1 [L,QSA,B]
+    # Bridal and men's collection pages
+    RewriteRule ^(bridal-jewellery|mens-jewellery)/?$ shop-grid-fullwidth.php?landing=$1 [L,QSA]
+    # Guides
+    RewriteRule ^guides/?$ guides.php [L,QSA]
+    RewriteRule ^guides/([^/]+)/?$ guide.php?slug=$1 [L,QSA,B]
+    # XML sitemap
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^product/([^/]+)/?$ shop-details.php?slug=$1 [L,QSA,B]
-    RewriteRule ^(about|contact|faq)/?$ page-$1.php [L,QSA]
+    RewriteRule ^(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)/?$ page-$1.php [L,QSA]
 
     # Anything else: "name" -> "name.php" when that file exists
     RewriteCond %{REQUEST_FILENAME} !-d
