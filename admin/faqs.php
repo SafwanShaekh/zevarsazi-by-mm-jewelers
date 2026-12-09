@@ -228,7 +228,7 @@ require __DIR__ . '/includes/header.php';
 					<input type="hidden" name="tab" value="list">
 					<div class="search-box">
 						<i class="ri-search-line search-icon"></i>
-						<input type="text" name="q" class="form-control" placeholder="Search topics..." value="<?php echo e($search); ?>">
+						<input type="search" name="q" class="form-control" placeholder="Search topics..." aria-label="Search topics..." value="<?php echo e($search); ?>">
 					</div>
 					<button class="btn btn-soft-primary" type="submit">Search</button>
 					<?php if ($search !== ''): ?><a href="faqs?tab=list" class="btn btn-light">Clear</a><?php endif; ?>

@@ -12,7 +12,7 @@ $extra_scripts = ($extra_scripts ?? '') . '<script src="assets/js/product-popups
 	<div class="compare-popup-inner">
 		<div class="compare-table">
 			<div class="compare-table-inner">
-				<a href="#" id="custom-compare-close" class="compare-table-close">
+				<a href="#" id="custom-compare-close" class="compare-table-close" aria-label="Close compare" role="button">
 					<span class="compare-table-close-icon"></span>
 				</a>
 				<div class="compare-table-items">
@@ -35,7 +35,7 @@ $extra_scripts = ($extra_scripts ?? '') . '<script src="assets/js/product-popups
 						<tbody>
 							<tr class="tr-image">
 								<td class="td-label">Image</td>
-								<td><img width="600" height="600" src="" id="comp-img-1" alt=""></td>
+								<td><img width="600" height="600" src="media/product/placeholder.svg" id="comp-img-1" alt=""></td>
 								<td><img width="600" height="600" src="media/product/placeholder.svg" id="comp-img-2" alt="" style="opacity:0.3;"></td>
 							</tr>
 							<tr class="tr-sku">
@@ -85,7 +85,7 @@ $extra_scripts = ($extra_scripts ?? '') . '<script src="assets/js/product-popups
 <div class="quickview-popup custom-template-quickview">
 	<div id="quickview-container">
 		<div class="quickview-container">
-			<a href="#" class="quickview-close" id="custom-quickview-close"></a>
+			<a href="#" class="quickview-close" id="custom-quickview-close" aria-label="Close quick view" role="button"></a>
 			<div class="quickview-notices-wrapper"></div>
 			<div class="product single-product product-type-simple">
 				<div class="product-detail">

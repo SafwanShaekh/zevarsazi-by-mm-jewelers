@@ -37,6 +37,7 @@ $body_class  = $body_class ?? '';
 	<link rel="stylesheet" href="libs/slick/css/slick.css" type="text/css">
 	<link rel="stylesheet" href="libs/slick/css/slick-theme.css" type="text/css">
 	<link rel="stylesheet" href="libs/mmenu/css/mmenu.min.css" type="text/css">
+	<link rel="stylesheet" href="libs/lenis/lenis.css" type="text/css">
 
 	<link rel="stylesheet" href="assets/css/app.css?v=<?php echo asset_version('assets/css/app.css'); ?>" type="text/css">
 	<link rel="stylesheet" href="assets/css/responsive.css?v=<?php echo asset_version('assets/css/responsive.css'); ?>" type="text/css">
@@ -62,13 +63,13 @@ $body_class  = $body_class ?? '';
 							<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6 header-center">
 								<div class="site-logo">
 									<a href="./">
-										<img width="400" height="79" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
+										<img width="134" height="100" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
 									</a>
 								</div>
 							</div>
 							<div class="col-xl-4 col-lg-4 col-md-4 col-sm-3 col-3 header-right">
 								<div class="search-box">
-									<div class="zs-search-icon" id="zs-search-toggle"><i class="icon-search"></i></div>
+									<div class="zs-search-icon" id="zs-search-toggle" role="button" tabindex="0" aria-label="Open search" aria-controls="zs-search-overlay"><i class="icon-search" aria-hidden="true"></i></div>
 								</div>
 							</div>
 						</div>
@@ -84,7 +85,7 @@ $body_class  = $body_class ?? '';
 								<div class="col-xl-2 col-lg-2 col-md-12 col-sm-12 col-12 header-left">
 									<div class="header-page-link">
 										<div class="search-box">
-											<div class="zs-search-icon" id="zs-search-toggle-desktop"><i class="icon-search"></i></div>
+											<div class="zs-search-icon" id="zs-search-toggle-desktop" role="button" tabindex="0" aria-label="Open search" aria-controls="zs-search-overlay"><i class="icon-search" aria-hidden="true"></i></div>
 										</div>
 									</div>
 								</div>
@@ -117,7 +118,7 @@ $body_class  = $body_class ?? '';
 
 									<div class="site-logo">
 										<a href="./">
-											<img width="400" height="79" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
+											<img width="134" height="100" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
 										</a>
 									</div>
 
@@ -139,7 +140,7 @@ $body_class  = $body_class ?? '';
 
 									<!-- Complete menu (hidden visually, used as the data source for the
 									     mobile off-canvas drawer so every page link is available there). -->
-									<nav id="main-navigation" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
+									<nav id="main-navigation" class="zs-mobile-menu-source">
 										<ul id="menu-main-menu" class="menu">
 											<li class="level-0 menu-item <?php echo $active_menu === 'home' ? 'current-menu-item' : ''; ?>">
 												<a href="./"><span class="menu-item-text">Home</span></a>
@@ -182,11 +183,13 @@ $body_class  = $body_class ?? '';
 		</header>
 
 		<!-- Search overlay: opens on click of the search icon, shows live results -->
-		<div class="search-overlay" id="zs-search-overlay">
-			<div class="close-search"></div>
+		<div class="search-overlay" id="zs-search-overlay" role="dialog" aria-modal="true" aria-label="Search jewellery">
+			<div class="zs-search-backdrop" aria-hidden="true"></div>
 			<div class="wrapper-search">
+				<button type="button" class="zs-search-close" id="zs-search-close" aria-label="Close search">
+					<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+				</button>
 				<form role="search" method="get" class="search-from ajax-search" action="shop" id="zs-search-form">
-					<a href="#" class="search-close" id="zs-search-close"></a>
 					<div class="search-box">
 						<button id="searchsubmit" class="btn" type="submit">
 							<i class="icon-search"></i>

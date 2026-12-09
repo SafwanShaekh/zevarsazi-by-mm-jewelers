@@ -672,3 +672,104 @@ body .block-testimonial .testimonial-content .item .testimonial-title {
 .zs-home-intro p { color: var(--zs-muted); font-size: 16px; line-height: 1.8; margin-bottom: 22px; }
 .zs-home-intro-links .button { margin: 5px; }
 @media (max-width: 767px) { .zs-home-intro h1 { font-size: 24px; } }
+
+/* Header logo: the ZevarSazi logo is a stacked emblem + wordmark (about 4:3),
+   so it needs more height than the theme's 32px limit for a one-line wordmark. */
+.site-header .site-logo img { max-height: 60px; width: auto; height: auto; }
+.site-header .header-mobile .site-logo img { max-height: 50px; }
+@media (max-width: 991px) {
+	.site-header .site-logo img { max-height: 50px; }
+}
+/* Slimmer desktop header bar to match the smaller logo (theme default is 25px). */
+#site-header .header-desktop { padding-top: 18px; padding-bottom: 18px; }
+
+/* Desktop dropdowns: open just below their menu link instead of at the bottom
+   edge of the header. The invisible strip above each panel keeps the menu open
+   while the pointer moves from the link down into it. */
+#site-header .site-navigation ul > li.level-0 > .sub-menu { top: auto; margin-top: 14px; }
+#site-header .site-navigation ul > li.level-0 > .sub-menu::before {
+	content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px;
+}
+
+/* Search panel: visible close (X) button.
+   The theme's own close link is hidden, so the panel could only be closed
+   with Esc or by clicking outside it. */
+.search-overlay .wrapper-search { padding-top: 72px; }
+.zs-search-close {
+	position: absolute;
+	top: 16px;
+	right: 16px;
+	width: 44px;               /* comfortable touch target */
+	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 1px solid var(--zs-line);
+	border-radius: 50%;
+	background: #fff;
+	color: var(--zs-ink);
+	cursor: pointer;
+	z-index: 2;
+	transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.zs-search-close:hover {
+	background: var(--zs-primary);
+	border-color: var(--zs-primary);
+	color: #fff;
+	transform: rotate(90deg);
+}
+.zs-search-close:focus-visible,
+.zs-search-icon:focus-visible {
+	outline: 2px solid var(--zs-accent-line);
+	outline-offset: 3px;
+}
+@media (max-width: 767px) {
+	.search-overlay .wrapper-search {
+		max-width: 100%;
+		padding: 68px 20px 30px;
+	}
+	.zs-search-close { top: 12px; right: 12px; }
+}
+/* Keep the back-to-top button from sitting on top of the open search panel */
+body.zs-search-open .back-top { display: none !important; }
+/* Dimmed backdrop beside the search panel; clicking it closes the panel.
+   (Renamed from the theme's .close-search, whose own script re-opened the panel.) */
+.search-overlay > .zs-search-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(0, 0, 0, .25);
+	cursor: pointer;
+}
+
+/* Smooth scrolling (Lenis): while a popup is open the page is locked.
+   Reserve the scrollbar's space so the page doesn't shift sideways when it hides. */
+html { scrollbar-gutter: stable; }
+html.lenis.lenis-stopped:not(.lenis-autoToggle) { overflow: hidden; }
+
+/* Theme mobile menus. The theme script builds these panels once, on page load,
+   when the window is 991px or narrower, and never removes them. Widening the
+   window then left them unstyled under the footer ("Close" / "undefined").
+   - This site has no vertical menu, so that panel is never shown.
+   - The mobile menu panel is only shown below the desktop breakpoint. */
+.site-mobile-vertical { display: none !important; }
+@media (min-width: 992px) {
+	.site-mobile-navigation { display: none !important; }
+}
+
+/* Links inside theme intro blocks (About page, homepage) */
+.block-intro .intro-item a { color: var(--zs-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.block-intro .intro-item a:hover { color: var(--zs-gold-deep); }
+
+/* Source list for the theme's mobile menu. The theme copies this <nav> into the
+   mobile menu panel (giving the copy the id "mobile-main-menu"). It used to be
+   hidden with an inline style, which the copy inherited, so the mobile menu
+   opened empty. Hiding it by id keeps the copy visible. */
+#main-navigation {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}

@@ -78,7 +78,7 @@ require __DIR__ . '/includes/header.php';
 			<input type="hidden" name="status" value="<?php echo e($filter); ?>">
 			<div class="search-box">
 				<i class="ri-search-line search-icon"></i>
-				<input type="text" name="q" class="form-control" placeholder="Search by author, product, or comment" value="<?php echo e($search); ?>">
+				<input type="search" name="q" class="form-control" placeholder="Search by author, product, or comment" aria-label="Search by author, product, or comment" value="<?php echo e($search); ?>">
 			</div>
 			<button class="btn btn-soft-primary" type="submit">Search</button>
 			<?php if ($search !== ''): ?><a href="reviews?status=<?php echo e($filter); ?>" class="btn btn-light">Clear</a><?php endif; ?>

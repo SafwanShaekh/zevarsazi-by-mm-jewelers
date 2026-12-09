@@ -182,7 +182,7 @@ require __DIR__ . '/includes/header.php';
 					<input type="hidden" name="tab" value="list">
 					<div class="search-box">
 						<i class="ri-search-line search-icon"></i>
-						<input type="text" name="q" class="form-control" placeholder="Search testimonials..." value="<?php echo e($search); ?>">
+						<input type="search" name="q" class="form-control" placeholder="Search testimonials..." aria-label="Search testimonials..." value="<?php echo e($search); ?>">
 					</div>
 					<button class="btn btn-soft-primary" type="submit">Search</button>
 					<?php if ($search !== ''): ?><a href="testimonials?tab=list" class="btn btn-light">Clear</a><?php endif; ?>

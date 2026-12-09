@@ -19,14 +19,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	if (!overlay) return;
 
-	function openSearch() {
+	var lastTrigger = null;
+
+	function openSearch(trigger) {
+		lastTrigger = trigger || null;
 		overlay.classList.add('search-visible');
+		document.body.classList.add('zs-search-open');
 		setTimeout(function () { input.focus(); }, 150);
 		fetchResults('');
 	}
 
 	function closeSearch() {
+		if (!overlay.classList.contains('search-visible')) return;
 		overlay.classList.remove('search-visible');
+		document.body.classList.remove('zs-search-open');
+		// Return keyboard focus to the icon that opened the panel
+		if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
 	}
 
 	['zs-search-toggle', 'zs-search-toggle-desktop'].forEach(function (id) {
@@ -35,7 +43,14 @@ document.addEventListener('DOMContentLoaded', function () {
 			el.addEventListener('click', function (e) {
 				e.preventDefault();
 				e.stopPropagation();
-				openSearch();
+				openSearch(el);
+			});
+			// Keyboard: Enter or Space opens the panel (the icon is a div with role="button")
+			el.addEventListener('keydown', function (e) {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					openSearch(el);
+				}
 			});
 		}
 	});
@@ -43,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	var closeBtn = document.getElementById('zs-search-close');
 	if (closeBtn) closeBtn.addEventListener('click', function (e) { e.preventDefault(); closeSearch(); });
 
-	var closeBg = overlay.querySelector('.close-search');
+	var closeBg = overlay.querySelector('.zs-search-backdrop');
 	if (closeBg) closeBg.addEventListener('click', closeSearch);
 
 	document.addEventListener('keydown', function (e) {

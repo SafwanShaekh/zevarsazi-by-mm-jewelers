@@ -358,7 +358,7 @@ require __DIR__ . '/includes/header.php';
 								<option value="<?php echo (int)$tp['id']; ?>" <?php echo ($form['type_id'] == $tp['id']) ? 'selected' : ''; ?>><?php echo e($tp['name']); ?></option>
 							<?php endforeach; ?>
 						</select>
-						<?php if (empty($types)): ?><div class="form-text">No types yet — <a href="types">add one</a>.</div><?php endif; ?>
+						<?php if (empty($types)): ?><div class="form-text">No materials yet — <a href="types">add one</a>.</div><?php endif; ?>
 					</div>
 				</div>
 			</div>

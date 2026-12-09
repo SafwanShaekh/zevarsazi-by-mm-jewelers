@@ -20,14 +20,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
 
         if ($name === '') {
-            $errors[] = 'Type name is required.';
+            $errors[] = 'Material name is required.';
         } else {
             $slug = slugify($name);
             $dupCheck = $pdo->prepare('SELECT id FROM types WHERE (name = ? OR slug = ?) AND id != ?');
             $dupCheck->execute([$name, $slug, $id]);
 
             if ($dupCheck->fetch()) {
-                set_flash('A type named "' . $name . '" already exists. Please use a different name.', 'error');
+                set_flash('A material named "' . $name . '" already exists. Please use a different name.', 'error');
                 header('Location: types');
                 exit;
             }
@@ -35,15 +35,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 if ($action === 'create') {
                     $pdo->prepare('INSERT INTO types (name, slug, sort_order, heading, intro, content, meta_title, meta_description) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute(array_merge([$name, $slug], array_values($seo)));
-                    set_flash('Type added successfully.');
+                    set_flash('Material added successfully.');
                 } else {
                     $pdo->prepare('UPDATE types SET name = ?, slug = ?, sort_order = ?, heading = ?, intro = ?, content = ?, meta_title = ?, meta_description = ? WHERE id = ?')->execute(array_merge([$name, $slug], array_values($seo), [$id]));
-                    set_flash('Type updated successfully.');
+                    set_flash('Material updated successfully.');
                 }
                 header('Location: types?tab=' . ($action === 'create' ? 'add' : 'list'));
                 exit;
             } catch (PDOException $e) {
-                set_flash('A type with this name already exists. Please use a different name.', 'error');
+                set_flash('A material with this name already exists. Please use a different name.', 'error');
                 header('Location: types');
                 exit;
             }
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'delete') {
         $id = (int)($_POST['id'] ?? 0);
         $pdo->prepare('DELETE FROM types WHERE id = ?')->execute([$id]);
-        set_flash('Type deleted.');
+        set_flash('Material deleted.');
         header('Location: types?tab=list');
         exit;
     }
@@ -108,8 +108,8 @@ require __DIR__ . '/includes/header.php';
 <div class="card">
 	<div class="card-header card-header-nav">
 		<ul class="nav nav-tabs nav-tabs-custom">
-			<li class="nav-item"><a class="nav-link<?php echo $tab === 'list' ? ' active' : ''; ?>" href="types?tab=list">View All<span class="d-none d-sm-inline"> Types</span></a></li>
-			<li class="nav-item"><a class="nav-link<?php echo $tab === 'add' ? ' active' : ''; ?>" href="types?tab=add"><i class="ri-<?php echo $editType ? 'pencil' : 'add'; ?>-line align-bottom"></i> <?php echo $editType ? 'Edit Type' : 'Add New<span class="d-none d-sm-inline"> Type</span>'; ?></a></li>
+			<li class="nav-item"><a class="nav-link<?php echo $tab === 'list' ? ' active' : ''; ?>" href="types?tab=list">View All<span class="d-none d-sm-inline"> Materials</span></a></li>
+			<li class="nav-item"><a class="nav-link<?php echo $tab === 'add' ? ' active' : ''; ?>" href="types?tab=add"><i class="ri-<?php echo $editType ? 'pencil' : 'add'; ?>-line align-bottom"></i> <?php echo $editType ? 'Edit Material' : 'Add New<span class="d-none d-sm-inline"> Material</span>'; ?></a></li>
 		</ul>
 	</div>
 
@@ -120,7 +120,7 @@ require __DIR__ . '/includes/header.php';
 				<input type="hidden" name="action" value="<?php echo $editType ? 'update' : 'create'; ?>">
 				<?php if ($editType): ?><input type="hidden" name="id" value="<?php echo (int)$editType['id']; ?>"><?php endif; ?>
 				<div class="col-md-6">
-					<label class="form-label" for="type-name">Type Name <span class="text-danger">*</span></label>
+					<label class="form-label" for="type-name">Material Name <span class="text-danger">*</span></label>
 					<input type="text" id="type-name" name="name" class="form-control" required value="<?php echo e($editType['name'] ?? ($_POST['name'] ?? '')); ?>" placeholder="e.g. Gold">
 					<div class="form-text">A material, e.g. Gold, Diamond or Silver. Its page address is shop/&lt;name&gt;-jewellery.</div>
 				</div>
@@ -174,12 +174,12 @@ require __DIR__ . '/includes/header.php';
 					<input type="hidden" name="tab" value="list">
 					<div class="search-box">
 						<i class="ri-search-line search-icon"></i>
-						<input type="text" name="q" class="form-control" placeholder="Search types..." value="<?php echo e($search); ?>">
+						<input type="search" name="q" class="form-control" placeholder="Search types..." aria-label="Search types..." value="<?php echo e($search); ?>">
 					</div>
 					<button class="btn btn-soft-primary" type="submit">Search</button>
 					<?php if ($search !== ''): ?><a href="types?tab=list" class="btn btn-light">Clear</a><?php endif; ?>
 				</form>
-				<a href="types?tab=add" class="btn btn-primary"><i class="ri-add-line align-bottom me-1"></i>Add Type</a>
+				<a href="types?tab=add" class="btn btn-primary"><i class="ri-add-line align-bottom me-1"></i>Add Material</a>
 			</div>
 		</div>
 
@@ -188,7 +188,7 @@ require __DIR__ . '/includes/header.php';
 				<thead><tr><th>Name</th><th>Slug</th><th>Products</th><th class="text-end">Actions</th></tr></thead>
 				<tbody>
 					<?php if (empty($types)): ?>
-						<tr class="empty-row"><td colspan="4">No types found.</td></tr>
+						<tr class="empty-row"><td colspan="4">No materials found.</td></tr>
 					<?php endif; ?>
 					<?php foreach ($types as $tp): ?>
 					<tr>

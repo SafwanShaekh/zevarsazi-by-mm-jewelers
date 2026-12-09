@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
 			<form method="get" class="d-flex gap-2 flex-grow-1 flex-wrap">
 				<div class="search-box">
 					<i class="ri-search-line search-icon"></i>
-					<input type="text" name="q" class="form-control" placeholder="Search by name or SKU" value="<?php echo e($search); ?>">
+					<input type="search" name="q" class="form-control" placeholder="Search by name or SKU" aria-label="Search by name or SKU" value="<?php echo e($search); ?>">
 				</div>
 				<button class="btn btn-soft-primary" type="submit">Search</button>
 				<?php if ($search !== ''): ?><a href="products" class="btn btn-light">Clear</a><?php endif; ?>
