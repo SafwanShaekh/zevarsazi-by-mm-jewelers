@@ -22,8 +22,6 @@ Domain: [zevarsazi.com](https://zevarsazi.com)
 
 **For the site owner (admin panel)**
 - Manage products, categories, materials, guides, FAQs, testimonials, reviews, contact messages, newsletter subscribers and site settings.
-- Export products to Excel or CSV, and import many products at once from a spreadsheet (with a preview before anything is saved).
-- Export customer data (reviews, testimonials, contact messages, newsletter subscribers) to Excel or CSV.
 - Every category, material, product and guide has its own search-engine title and description.
 
 ## Tech stack
