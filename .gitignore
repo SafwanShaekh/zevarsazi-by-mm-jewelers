@@ -1,0 +1,3 @@
+# Product images uploaded through the admin panel (keep the empty folder)
+uploads/products/*
+!uploads/products/.gitkeep

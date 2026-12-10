@@ -51,9 +51,9 @@ require __DIR__ . '/includes/header.php';
 			<div class="card-body">
 				<div class="d-flex justify-content-between align-items-start gap-2">
 					<div>
-						<div class="stat-label">Types</div>
+						<div class="stat-label">Materials</div>
 						<div class="stat-value"><?php echo $totalTypes; ?></div>
-						<a href="types" class="stat-link">Manage types</a>
+						<a href="types" class="stat-link">Manage materials</a>
 					</div>
 					<span class="stat-icon maroon"><i class="ri-price-tag-3-line"></i></span>
 				</div>

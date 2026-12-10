@@ -66,6 +66,7 @@ require __DIR__ . '/includes/header.php';
 		<ul class="nav nav-tabs nav-tabs-custom">
 			<li class="nav-item"><a class="nav-link active" href="products" aria-current="page">View All<span class="d-none d-sm-inline"> Products</span></a></li>
 			<li class="nav-item"><a class="nav-link" href="product-form"><i class="ri-add-line align-bottom"></i> Add New<span class="d-none d-sm-inline"> Product</span></a></li>
+			<li class="nav-item"><a class="nav-link" href="product-data"><i class="ri-file-transfer-line align-bottom"></i> Import / Export</a></li>
 		</ul>
 	</div>
 	<div class="card-body border-top">
@@ -73,12 +74,15 @@ require __DIR__ . '/includes/header.php';
 			<form method="get" class="d-flex gap-2 flex-grow-1 flex-wrap">
 				<div class="search-box">
 					<i class="ri-search-line search-icon"></i>
-					<input type="text" name="q" class="form-control" placeholder="Search by name or SKU" value="<?php echo e($search); ?>">
+					<input type="search" name="q" class="form-control" placeholder="Search by name or SKU" aria-label="Search by name or SKU" value="<?php echo e($search); ?>">
 				</div>
 				<button class="btn btn-soft-primary" type="submit">Search</button>
 				<?php if ($search !== ''): ?><a href="products" class="btn btn-light">Clear</a><?php endif; ?>
 			</form>
-			<a href="product-form" class="btn btn-primary"><i class="ri-add-line align-bottom me-1"></i>Add Product</a>
+			<div class="d-flex gap-2">
+				<a href="product-data" class="btn btn-soft-secondary"><i class="ri-file-transfer-line align-bottom me-1"></i>Import / Export</a>
+				<a href="product-form" class="btn btn-primary"><i class="ri-add-line align-bottom me-1"></i>Add Product</a>
+			</div>
 		</div>
 	</div>
 

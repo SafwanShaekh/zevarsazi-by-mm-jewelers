@@ -230,10 +230,10 @@ require __DIR__ . '/includes/header.php';
 
                             <ul class="layout-toggle nav nav-tabs">
                                 <li class="nav-item">
-                                    <a class="layout-grid nav-link active" data-toggle="tab" href="#layout-grid" role="tab"><span class="icon-column"><span class="layer first"><span></span><span></span><span></span></span><span class="layer middle"><span></span><span></span><span></span></span><span class="layer last"><span></span><span></span><span></span></span></span></a>
+                                    <a class="layout-grid nav-link active" data-toggle="tab" href="#layout-grid" role="tab" aria-label="Grid view" title="Grid view"><span class="icon-column"><span class="layer first"><span></span><span></span><span></span></span><span class="layer middle"><span></span><span></span><span></span></span><span class="layer last"><span></span><span></span><span></span></span></span></a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="layout-list nav-link" data-toggle="tab" href="#layout-list" role="tab"><span class="icon-column"><span class="layer first"><span></span><span></span></span><span class="layer middle"><span></span><span></span></span><span class="layer last"><span></span><span></span><span></span></span></span></a>
+                                    <a class="layout-list nav-link" data-toggle="tab" href="#layout-list" role="tab" aria-label="List view" title="List view"><span class="icon-column"><span class="layer first"><span></span><span></span></span><span class="layer middle"><span></span><span></span></span><span class="layer last"><span></span><span></span><span></span></span></span></a>
                                 </li>
                             </ul>
                         </div>

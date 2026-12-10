@@ -107,7 +107,7 @@ require __DIR__ . '/includes/header.php';
 														<div class="intro-wrap">
 															<h2 class="intro-title">Three Generations, <br> One Workshop</h2>
 															<div class="intro-item m-b-0">
-																Today his sons, Sheikh Mahmood and Sheikh Mansoor, run the production house, bringing decades of hands-on experience to every design. The third generation, Sheikh Muhammad Safwan, started ZevarSazi as the brand's digital home, so that customers anywhere in Pakistan can see our work and order directly from the people who make it.
+																<p class="m-b-0">Today his sons, Sheikh Mahmood and Sheikh Mansoor, run the production house, bringing decades of hands-on experience to every design. The third generation, Sheikh Muhammad Safwan, started ZevarSazi as the brand's digital home, so that customers anywhere in Pakistan can see our work and order directly from the people who make it.</p>
 															</div>
 														</div>
 													</div>
@@ -207,7 +207,7 @@ require __DIR__ . '/includes/header.php';
 														<div class="intro-wrap">
 															<h2 class="intro-title">Bridal First, Every Day After</h2>
 															<div class="intro-item m-b-0">
-														 		Bridal jewellery is at the heart of what we make: <a href="bridal-jewellery">bridal sets</a>, necklace sets, tikka and jhoomar. We also make everyday rings, earrings, chains and bangles for every age, and <a href="mens-jewellery">men's rings and chains</a>. Our production house is in Saddar, Karachi, and we deliver across Pakistan. <a href="custom-jewellery">Start a custom design</a> or <a href="contact">get in touch</a>.
+														 		<p class="m-b-0">Bridal jewellery is at the heart of what we make: <a href="bridal-jewellery">bridal sets</a>, necklace sets, tikka and jhoomar. We also make everyday rings, earrings, chains and bangles for every age, and <a href="mens-jewellery">men's rings and chains</a>. Our production house is in Saddar, Karachi, and we deliver across Pakistan. <a href="custom-jewellery">Start a custom design</a> or <a href="contact">get in touch</a>.</p>
 															</div>
 														</div>
 													</div>

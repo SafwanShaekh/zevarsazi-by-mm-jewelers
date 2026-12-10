@@ -27,6 +27,7 @@ $adminMenu = [
     ['key' => 'testimonials', 'href' => 'testimonials',     'icon' => 'ri-chat-quote-line',      'label' => 'Testimonials'],
     ['key' => 'contact',      'href' => 'contact-messages', 'icon' => 'ri-mail-line',            'label' => 'Contact Messages', 'badge' => $navUnreadMessages],
     ['key' => 'subscribers',  'href' => 'subscribers',      'icon' => 'ri-user-heart-line',      'label' => 'Subscribers'],
+    ['key' => 'customer-export', 'href' => 'customer-export', 'icon' => 'ri-file-download-line', 'label' => 'Export Customer Data'],
     ['title' => 'Content'],
     ['key' => 'faqs',         'href' => 'faqs',             'icon' => 'ri-question-answer-line', 'label' => 'FAQs'],
     ['key' => 'guides',       'href' => 'guides',           'icon' => 'ri-book-open-line',       'label' => 'Guides'],
@@ -58,9 +59,7 @@ $adminInitials = strtoupper(function_exists('mb_substr') ? mb_substr($adminName,
 			document.documentElement.setAttribute('data-sidebar-size', size);
 		})();
 	</script>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="../libs/google-fonts/fonts.css?v=<?php echo asset_version('libs/google-fonts/fonts.css'); ?>">
 	<link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css?v=<?php echo asset_version('admin/assets/vendor/bootstrap/bootstrap.min.css'); ?>">
 	<link rel="stylesheet" href="assets/vendor/remixicon/remixicon.css?v=<?php echo asset_version('admin/assets/vendor/remixicon/remixicon.css'); ?>">
 	<link rel="stylesheet" href="assets/admin.css?v=<?php echo asset_version('admin/assets/admin.css'); ?>">

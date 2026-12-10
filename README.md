@@ -104,12 +104,14 @@ mysql -u root -p --default-character-set=utf8mb4 zevarsazi < database/content_v4
 | Section | What it does |
 |---|---|
 | Products | Add/edit products, images, gallery, sale price, "Hot" badge, "Trending" toggle, show/hide price. SKUs are generated automatically. |
+| Products → Import / Export | Download products as Excel (.xlsx) or CSV, or upload a spreadsheet to add/update products in bulk. Rows are matched by SKU, empty cells keep current values, every row is validated and shown in a preview, and the import is saved in one transaction. Templates and column rules are on the page. Limits: 5 MB, 2,000 products per file. Images must already be on the server. |
 | Categories / Materials | Product taxonomy. Each has its own page (`/shop/earrings`, `/shop/gold-jewellery`) with a heading, intro, long description and search-engine title and description. Categories can have an image and appear in the homepage "Top Categories" carousel. |
 | Guides | Articles shown at `/guides`, with a cover image, excerpt, publish date (can be scheduled) and search-engine title and description. |
 | Reviews | Customer reviews stay hidden until approved. |
 | Testimonials | Customer feedback (e.g. from WhatsApp) shown on the homepage and About page. |
 | Contact Messages | Messages sent through the Contact page form. |
-| Subscribers | Newsletter signups from the homepage / About page, with CSV download. |
+| Subscribers | Newsletter signups from the homepage / About page. |
+| Export Customer Data | Download reviews, testimonials, contact messages and subscribers as one Excel workbook (a sheet for each) or as CSV (a .zip when several are chosen). Filters: date range and review status. Each page above also has an Export button. Downloads are logged in the server error log (admin, data sets, row counts; no customer details). |
 | FAQs | Topics and questions shown on the FAQ page. |
 | Settings | WhatsApp number, currency, products per page, business hours, store address (Contact page map), Facebook/Instagram links, admin password. |
 

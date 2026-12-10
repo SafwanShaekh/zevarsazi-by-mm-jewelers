@@ -13,7 +13,7 @@ if (!$product) {
     $body_class = 'shop';
     $active_menu = 'shop';
     require __DIR__ . '/includes/header.php';
-    echo '<div id="content" class="site-content" role="main"><div class="section-padding"><div class="section-container p-l-r text-center"><h2>Product not found</h2><p><a href="shop">Back to Shop</a></p></div></div></div>';
+    echo '<div id="content" class="site-content" role="main"><div class="section-padding"><div class="section-container p-l-r text-center"><h1>Product not found</h1><p>This piece may have been removed. <a href="shop">Browse our jewellery</a></p></div></div></div>';
     require __DIR__ . '/includes/footer.php';
     exit;
 }

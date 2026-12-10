@@ -120,6 +120,8 @@
 		<script src="libs/elevatezoom/js/jquery.elevatezoom.js"></script>
 		<script src="assets/js/app.js?v=<?php echo asset_version('assets/js/app.js'); ?>"></script>
 		<script src="assets/js/custom.js?v=<?php echo asset_version('assets/js/custom.js'); ?>"></script>
+		<script src="libs/lenis/lenis.min.js"></script>
+		<script src="assets/js/smooth-scroll.js?v=<?php echo asset_version('assets/js/smooth-scroll.js'); ?>"></script>
 		<?php if (!empty($extra_scripts)) echo $extra_scripts; ?>
 	</div>
 </body>
