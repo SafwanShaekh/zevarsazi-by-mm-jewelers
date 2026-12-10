@@ -43,9 +43,9 @@ $body_class  = $body_class ?? '';
 	<link rel="stylesheet" href="assets/css/responsive.css?v=<?php echo asset_version('assets/css/responsive.css'); ?>" type="text/css">
 	<link rel="stylesheet" href="assets/css/custom.css?v=<?php echo asset_version('assets/css/custom.css'); ?>" type="text/css">
 
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&amp;family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&amp;display=swap" rel="stylesheet">
+	<link rel="preload" href="libs/google-fonts/lato-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="libs/google-fonts/cinzel-400-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="stylesheet" href="libs/google-fonts/fonts.css?v=<?php echo asset_version('libs/google-fonts/fonts.css'); ?>" type="text/css">
 </head>
 
 <body class="<?php echo e($body_class); ?>">
