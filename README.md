@@ -22,6 +22,7 @@ Domain: [zevarsazi.com](https://zevarsazi.com)
 
 **For the site owner (admin panel)**
 - Manage products, categories, materials, guides, FAQs, testimonials, reviews, contact messages, newsletter subscribers and site settings.
+- Export products to Excel or CSV, and import many products at once from a spreadsheet (with a preview before anything is saved).
 - Every category, material, product and guide has its own search-engine title and description.
 
 ## Tech stack
@@ -104,6 +105,7 @@ mysql -u root -p --default-character-set=utf8mb4 zevarsazi < database/content_v4
 | Section | What it does |
 |---|---|
 | Products | Add/edit products, images, gallery, sale price, "Hot" badge, "Trending" toggle, show/hide price. SKUs are generated automatically. |
+| Products → Import / Export | Download products as Excel (.xlsx) or CSV, or upload a spreadsheet to add/update products in bulk. Rows are matched by SKU, empty cells keep current values, every row is validated and shown in a preview, and the import is saved in one transaction. Templates and column rules are on the page. Limits: 5 MB, 2,000 products per file. Images must already be on the server. |
 | Categories / Materials | Product taxonomy. Each has its own page (`/shop/earrings`, `/shop/gold-jewellery`) with a heading, intro, long description and search-engine title and description. Categories can have an image and appear in the homepage "Top Categories" carousel. |
 | Guides | Articles shown at `/guides`, with a cover image, excerpt, publish date (can be scheduled) and search-engine title and description. |
 | Reviews | Customer reviews stay hidden until approved. |
