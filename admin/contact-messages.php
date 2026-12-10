@@ -34,8 +34,11 @@ require __DIR__ . '/includes/header.php';
 
 <div class="card">
 	<div class="card-header">
-		<h2 class="card-title">Messages from the Contact page</h2>
-		<span class="text-muted fs-13"><?php echo $total; ?> message<?php echo $total === 1 ? '' : 's'; ?></span>
+		<div>
+			<h2 class="card-title">Messages from the Contact page</h2>
+			<div class="text-muted fs-13 mt-1"><?php echo $total; ?> message<?php echo $total === 1 ? '' : 's'; ?></div>
+		</div>
+		<a href="customer-export?only=messages" class="btn btn-soft-secondary"><i class="ri-download-2-line align-bottom me-1"></i>Export</a>
 	</div>
 	<div class="table-responsive">
 		<table class="table table-hover table-nowrap align-middle table-sticky-actions">

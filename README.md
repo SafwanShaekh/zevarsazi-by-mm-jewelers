@@ -23,6 +23,7 @@ Domain: [zevarsazi.com](https://zevarsazi.com)
 **For the site owner (admin panel)**
 - Manage products, categories, materials, guides, FAQs, testimonials, reviews, contact messages, newsletter subscribers and site settings.
 - Export products to Excel or CSV, and import many products at once from a spreadsheet (with a preview before anything is saved).
+- Export customer data (reviews, testimonials, contact messages, newsletter subscribers) to Excel or CSV.
 - Every category, material, product and guide has its own search-engine title and description.
 
 ## Tech stack
@@ -111,7 +112,8 @@ mysql -u root -p --default-character-set=utf8mb4 zevarsazi < database/content_v4
 | Reviews | Customer reviews stay hidden until approved. |
 | Testimonials | Customer feedback (e.g. from WhatsApp) shown on the homepage and About page. |
 | Contact Messages | Messages sent through the Contact page form. |
-| Subscribers | Newsletter signups from the homepage / About page, with CSV download. |
+| Subscribers | Newsletter signups from the homepage / About page. |
+| Export Customer Data | Download reviews, testimonials, contact messages and subscribers as one Excel workbook (a sheet for each) or as CSV (a .zip when several are chosen). Filters: date range and review status. Each page above also has an Export button. Downloads are logged in the server error log (admin, data sets, row counts; no customer details). |
 | FAQs | Topics and questions shown on the FAQ page. |
 | Settings | WhatsApp number, currency, products per page, business hours, store address (Contact page map), Facebook/Instagram links, admin password. |
 

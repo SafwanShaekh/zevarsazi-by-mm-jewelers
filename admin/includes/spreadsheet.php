@@ -457,17 +457,51 @@ function zs_csv_escape_formula($value)
     return $value;
 }
 
-/** Streams a UTF-8 CSV (with BOM so Excel shows Urdu/special characters correctly). */
+/** Writes header + rows as UTF-8 CSV (with BOM, so Excel shows Urdu/special characters correctly). */
+function zs_csv_write($handle, array $header, iterable $rows)
+{
+    fwrite($handle, "\xEF\xBB\xBF");
+    fputcsv($handle, array_map('zs_csv_escape_formula', $header), ',', '"', '', "\r\n");
+    foreach ($rows as $row) {
+        fputcsv($handle, array_map('zs_csv_escape_formula', $row), ',', '"', '', "\r\n");
+    }
+}
+
+/** Streams one CSV file as a download. */
 function zs_csv_output(array $header, iterable $rows, $filename)
 {
     zs_sheet_download_headers($filename, 'text/csv; charset=UTF-8');
     $out = fopen('php://output', 'wb');
-    fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, array_map('zs_csv_escape_formula', $header), ',', '"', '', "\r\n");
-    foreach ($rows as $row) {
-        fputcsv($out, array_map('zs_csv_escape_formula', $row), ',', '"', '', "\r\n");
-    }
+    zs_csv_write($out, $header, $rows);
     fclose($out);
+}
+
+/**
+ * Sends several CSV files in one .zip download.
+ * $files: ['name.csv' => ['header' => [...], 'rows' => [...]], ...]
+ */
+function zs_csv_zip_output(array $files, $filename)
+{
+    if (!class_exists('ZipArchive')) {
+        throw new SpreadsheetException('Downloading several CSV files needs the PHP zip extension. Choose Excel, or one data set at a time.');
+    }
+    $tmp = tempnam(sys_get_temp_dir(), 'zsz');
+    $zip = new ZipArchive();
+    if ($tmp === false || $zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
+        throw new SpreadsheetException('The download could not be created.');
+    }
+    foreach ($files as $name => $file) {
+        $handle = fopen('php://temp', 'w+b');
+        zs_csv_write($handle, $file['header'], $file['rows']);
+        rewind($handle);
+        $zip->addFromString(preg_replace('/[^A-Za-z0-9._-]/', '-', $name), stream_get_contents($handle));
+        fclose($handle);
+    }
+    $zip->close();
+    zs_sheet_download_headers($filename, 'application/zip');
+    header('Content-Length: ' . filesize($tmp));
+    readfile($tmp);
+    @unlink($tmp);
 }
 
 /**
@@ -476,8 +510,25 @@ function zs_csv_output(array $header, iterable $rows, $filename)
  */
 function zs_xlsx_output(array $header, iterable $rows, $filename, $sheetName = 'Sheet1', array $numericColumns = [], array $columnWidths = [])
 {
+    zs_xlsx_workbook_output([[
+        'name' => $sheetName, 'header' => $header, 'rows' => $rows,
+        'numeric' => $numericColumns, 'widths' => $columnWidths,
+    ]], $filename);
+}
+
+/**
+ * Builds an .xlsx with one sheet per entry and sends it.
+ * Each sheet: ['name' => ..., 'header' => [...], 'rows' => [...], 'numeric' => [col indexes], 'widths' => [...]]
+ * Every sheet gets a styled, frozen header row and filter buttons. Cells are written
+ * as plain text or numbers only, never formulas.
+ */
+function zs_xlsx_workbook_output(array $sheets, $filename)
+{
     if (!class_exists('ZipArchive')) {
         throw new SpreadsheetException('Excel export needs the PHP zip extension. Use CSV instead.');
+    }
+    if (!$sheets) {
+        throw new SpreadsheetException('There is nothing to export.');
     }
     $tmp = tempnam(sys_get_temp_dir(), 'zsx');
     $zip = new ZipArchive();
@@ -485,32 +536,54 @@ function zs_xlsx_output(array $header, iterable $rows, $filename, $sheetName = '
         throw new SpreadsheetException('The Excel file could not be created.');
     }
 
-    $numeric = array_flip($numericColumns);
-    $lastCol = zs_xlsx_column_letter(count($header) - 1);
+    $sheetEntries = '';
+    $definedNames = '';
+    $overrides = '';
+    $rels = '';
+    $usedNames = [];
 
-    $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-        . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        . '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
-        . '<sheetFormatPr defaultRowHeight="15"/>';
-    if ($columnWidths) {
-        $sheet .= '<cols>';
-        foreach (array_values($columnWidths) as $i => $width) {
-            $sheet .= '<col min="' . ($i + 1) . '" max="' . ($i + 1) . '" width="' . (float)$width . '" customWidth="1"/>';
+    foreach (array_values($sheets) as $i => $def) {
+        $n = $i + 1;
+        $header = array_values($def['header']);
+        $numeric = array_flip($def['numeric'] ?? []);
+        $lastCol = zs_xlsx_column_letter(max(0, count($header) - 1));
+
+        $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            . '<sheetViews><sheetView workbookViewId="0"' . ($i === 0 ? ' tabSelected="1"' : '') . '><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+            . '<sheetFormatPr defaultRowHeight="15"/>';
+        if (!empty($def['widths'])) {
+            $xml .= '<cols>';
+            foreach (array_values($def['widths']) as $c => $width) {
+                $xml .= '<col min="' . ($c + 1) . '" max="' . ($c + 1) . '" width="' . (float)$width . '" customWidth="1"/>';
+            }
+            $xml .= '</cols>';
         }
-        $sheet .= '</cols>';
-    }
-    $sheet .= '<sheetData>';
-    $sheet .= zs_xlsx_row_xml(1, $header, [], 1);
-    $r = 1;
-    foreach ($rows as $row) {
-        $r++;
-        $sheet .= zs_xlsx_row_xml($r, $row, $numeric, 0);
-    }
-    $sheet .= '</sheetData>';
-    $sheet .= '<autoFilter ref="A1:' . $lastCol . max(1, $r) . '"/>';
-    $sheet .= '</worksheet>';
+        $xml .= '<sheetData>' . zs_xlsx_row_xml(1, $header, [], 1);
+        $r = 1;
+        foreach ($def['rows'] as $row) {
+            $r++;
+            $xml .= zs_xlsx_row_xml($r, $row, $numeric, 0);
+        }
+        $xml .= '</sheetData><autoFilter ref="A1:' . $lastCol . $r . '"/></worksheet>';
+        $zip->addFromString('xl/worksheets/sheet' . $n . '.xml', $xml);
 
-    $safeSheetName = zs_xml_escape(mb_substr(preg_replace('/[\\\\\/?*\[\]:]/', ' ', $sheetName), 0, 31));
+        // Sheet names: max 31 characters, no \ / ? * [ ] :, unique (case-insensitive).
+        $name = trim(mb_substr(preg_replace('/[\\\\\/?*\[\]:]/', ' ', (string)($def['name'] ?? 'Sheet' . $n)), 0, 31)) ?: 'Sheet' . $n;
+        $base = $name;
+        for ($k = 2; isset($usedNames[mb_strtolower($name)]); $k++) {
+            $name = mb_substr($base, 0, 28) . ' ' . $k;
+        }
+        $usedNames[mb_strtolower($name)] = true;
+        $escaped = zs_xml_escape($name);
+
+        $sheetEntries .= '<sheet name="' . $escaped . '" sheetId="' . $n . '" r:id="rId' . $n . '"/>';
+        $definedNames .= '<definedName name="_xlnm._FilterDatabase" localSheetId="' . $i . '" hidden="1">\''
+            . str_replace("'", "''", $escaped) . '\'!$A$1:$' . $lastCol . '$' . $r . '</definedName>';
+        $overrides .= '<Override PartName="/xl/worksheets/sheet' . $n . '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+        $rels .= '<Relationship Id="rId' . $n . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' . $n . '.xml"/>';
+    }
+    $stylesId = count($sheets) + 1;
 
     $zip->addFromString('[Content_Types].xml',
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -518,7 +591,7 @@ function zs_xlsx_output(array $header, iterable $rows, $filename, $sheetName = '
         . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
         . '<Default Extension="xml" ContentType="application/xml"/>'
         . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-        . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        . $overrides
         . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
         . '</Types>');
     $zip->addFromString('_rels/.rels',
@@ -529,14 +602,14 @@ function zs_xlsx_output(array $header, iterable $rows, $filename, $sheetName = '
     $zip->addFromString('xl/workbook.xml',
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        . '<sheets><sheet name="' . $safeSheetName . '" sheetId="1" r:id="rId1"/></sheets>'
-        . '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' . str_replace("'", "''", $safeSheetName) . '\'!$A$1:$' . $lastCol . '$' . max(1, $r) . '</definedName></definedNames>'
+        . '<sheets>' . $sheetEntries . '</sheets>'
+        . '<definedNames>' . $definedNames . '</definedNames>'
         . '</workbook>');
     $zip->addFromString('xl/_rels/workbook.xml.rels',
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-        . '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        . $rels
+        . '<Relationship Id="rId' . $stylesId . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
         . '</Relationships>');
     $zip->addFromString('xl/styles.xml',
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -550,7 +623,6 @@ function zs_xlsx_output(array $header, iterable $rows, $filename, $sheetName = '
         . '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
         . '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
         . '</styleSheet>');
-    $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
     $zip->close();
 
     zs_sheet_download_headers($filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

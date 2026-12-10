@@ -187,7 +187,10 @@ require __DIR__ . '/includes/header.php';
 					<button class="btn btn-soft-primary" type="submit">Search</button>
 					<?php if ($search !== ''): ?><a href="testimonials?tab=list" class="btn btn-light">Clear</a><?php endif; ?>
 				</form>
-				<a href="testimonials?tab=add" class="btn btn-primary"><i class="ri-add-line align-bottom me-1"></i>Add Testimonial</a>
+				<div class="d-flex gap-2">
+					<a href="customer-export?only=testimonials" class="btn btn-soft-secondary"><i class="ri-download-2-line align-bottom me-1"></i>Export</a>
+					<a href="testimonials?tab=add" class="btn btn-primary"><i class="ri-add-line align-bottom me-1"></i>Add Testimonial</a>
+				</div>
 			</div>
 		</div>
 

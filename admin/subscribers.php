@@ -12,20 +12,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    if ($action === 'export') {
-        $rows = $pdo->query('SELECT email, created_at FROM newsletter_subscribers ORDER BY created_at DESC')->fetchAll();
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="zevarsazi-subscribers-' . date('Y-m-d') . '.csv"');
-        $out = fopen('php://output', 'w');
-        fputcsv($out, ['Email', 'Subscribed On'], ',', '"', '');
-        foreach ($rows as $r) {
-            // Stop spreadsheet apps from treating a value as a formula.
-            $email = preg_match('/^[=+\-@]/', $r['email']) ? "'" . $r['email'] : $r['email'];
-            fputcsv($out, [$email, $r['created_at']], ',', '"', '');
-        }
-        fclose($out);
-        exit;
-    }
 }
 
 $page    = max(1, (int)($_GET['page'] ?? 1));
@@ -48,13 +34,7 @@ require __DIR__ . '/includes/header.php';
 			<h2 class="card-title">Newsletter Subscribers</h2>
 			<div class="text-muted fs-13 mt-1"><?php echo $total; ?> subscriber<?php echo $total === 1 ? '' : 's'; ?></div>
 		</div>
-		<?php if ($total > 0): ?>
-		<form method="post" class="m-0">
-			<input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
-			<input type="hidden" name="action" value="export">
-			<button type="submit" class="btn btn-soft-primary"><i class="ri-download-2-line align-bottom me-1"></i>Download CSV</button>
-		</form>
-		<?php endif; ?>
+		<a href="customer-export?only=subscribers" class="btn btn-soft-secondary"><i class="ri-download-2-line align-bottom me-1"></i>Export</a>
 	</div>
 
 	<div class="table-responsive">

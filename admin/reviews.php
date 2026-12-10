@@ -73,6 +73,7 @@ require __DIR__ . '/includes/header.php';
 				<a href="reviews?status=rejected" class="btn btn-sm <?php echo $filter === 'rejected' ? 'btn-primary' : 'btn-soft-secondary'; ?>">Rejected</a>
 				<a href="reviews?status=all" class="btn btn-sm <?php echo $filter === 'all' ? 'btn-primary' : 'btn-soft-secondary'; ?>">All</a>
 			</div>
+			<a href="customer-export?only=reviews" class="btn btn-soft-secondary"><i class="ri-download-2-line align-bottom me-1"></i>Export</a>
 		</div>
 		<form method="get" class="d-flex gap-2 flex-wrap">
 			<input type="hidden" name="status" value="<?php echo e($filter); ?>">

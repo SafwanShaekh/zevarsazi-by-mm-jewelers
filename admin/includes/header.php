@@ -27,6 +27,7 @@ $adminMenu = [
     ['key' => 'testimonials', 'href' => 'testimonials',     'icon' => 'ri-chat-quote-line',      'label' => 'Testimonials'],
     ['key' => 'contact',      'href' => 'contact-messages', 'icon' => 'ri-mail-line',            'label' => 'Contact Messages', 'badge' => $navUnreadMessages],
     ['key' => 'subscribers',  'href' => 'subscribers',      'icon' => 'ri-user-heart-line',      'label' => 'Subscribers'],
+    ['key' => 'customer-export', 'href' => 'customer-export', 'icon' => 'ri-file-download-line', 'label' => 'Export Customer Data'],
     ['title' => 'Content'],
     ['key' => 'faqs',         'href' => 'faqs',             'icon' => 'ri-question-answer-line', 'label' => 'FAQs'],
     ['key' => 'guides',       'href' => 'guides',           'icon' => 'ri-book-open-line',       'label' => 'Guides'],
