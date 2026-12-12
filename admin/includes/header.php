@@ -148,6 +148,13 @@ $adminInitials = strtoupper(function_exists('mb_substr') ? mb_substr($adminName,
 					</ol>
 				</div>
 
+				<?php if (!empty($_SESSION['admin_weak_password']) && $admin_active !== 'settings'): ?>
+					<div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+						<i class="ri-shield-keyhole-line fs-5 lh-1"></i>
+						<div><strong>Your admin password is weak and easy to guess.</strong> Please <a href="settings#password" class="alert-link">change it now</a> to protect your shop.</div>
+					</div>
+				<?php endif; ?>
+
 				<?php if ($flashMsg): ?>
 					<?php $isError = $flashMsg['type'] === 'error'; ?>
 					<div class="alert alert-<?php echo $isError ? 'danger' : 'success'; ?> alert-dismissible fade show d-flex align-items-start gap-2" role="alert">

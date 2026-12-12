@@ -94,24 +94,30 @@ require __DIR__ . '/includes/header.php';
 													<div class="sub-title">Ask about a design, a custom order or a repair. For the quickest reply, message us on WhatsApp.</div>
 												</div>
 												<div class="block-content">
-													<form action="actions/submit_contact" method="post" class="contact-form" novalidate="novalidate">
-														<?php if (($_GET['contact'] ?? '') === 'sent'): ?>
+													<form action="actions/submit_contact" method="post" class="contact-form" id="contact-form" novalidate="novalidate">
+														<?php echo form_guard_fields('contact'); ?>
+														<?php $contactStatus = input_str($_GET, 'contact', 20); ?>
+														<?php if ($contactStatus === 'sent'): ?>
 															<div class="review-notice success">Thank you! Your message has been sent. We'll get back to you soon.</div>
-														<?php elseif (($_GET['contact'] ?? '') === 'error'): ?>
+														<?php elseif ($contactStatus === 'error'): ?>
 															<div class="review-notice error">Please fill in all fields with a valid email address.</div>
+														<?php elseif ($contactStatus === 'busy'): ?>
+															<div class="review-notice error">You have sent several messages in a short time. Please wait a while and try again, or message us on WhatsApp.</div>
+														<?php elseif ($contactStatus === 'expired'): ?>
+															<div class="review-notice error">This form had been open too long. Please send your message again.</div>
 														<?php endif; ?>
 														<div class="contact-us-form">
 															<div class="row">
 																<div class="col-sm-12 col-md-6">
 															        <label class="required">Name</label><br>
 															        <span class="form-control-wrap">
-															        	<input type="text" name="name" value="" size="40" class="form-control" aria-required="true" required>
+															        	<input type="text" name="name" value="" size="40" maxlength="100" class="form-control" aria-required="true" required autocomplete="name">
 															        </span>
 															    </div>
 																<div class="col-sm-12 col-md-6">
 															        <label class="required">Email</label><br>
 															        <span class="form-control-wrap">
-														        		<input type="email" name="email" value="" size="40" class="form-control" aria-required="true" required>
+														        		<input type="email" name="email" value="" size="40" maxlength="150" class="form-control" aria-required="true" required autocomplete="email">
 														        	</span>
 															    </div>
 															</div>
@@ -119,7 +125,7 @@ require __DIR__ . '/includes/header.php';
 																<div class="col-sm-12">
 																	<label class="required">Message</label><br>
 																	<span class="form-control-wrap">
-																		<textarea name="message" cols="40" rows="10" class="form-control" aria-required="true" required></textarea>
+																		<textarea name="message" cols="40" rows="10" maxlength="5000" class="form-control" aria-required="true" required></textarea>
 																	</span>
 																</div>
 															</div>

@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($form === 'settings') {
         $whatsapp = preg_replace('/\D/', '', $_POST['whatsapp_number'] ?? '');
         $currency = trim($_POST['currency_symbol'] ?? 'Rs.');
-        $perPage  = max(1, (int)($_POST['products_per_page'] ?? 12));
+        $perPage  = min(100, max(1, (int)($_POST['products_per_page'] ?? 12)));
 
         $badUrls = [];
         $hours     = trim($_POST['business_hours'] ?? '');
@@ -47,9 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($form === 'password') {
-        $current = $_POST['current_password'] ?? '';
-        $new     = $_POST['new_password'] ?? '';
-        $confirm = $_POST['confirm_password'] ?? '';
+        $current = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
+        $new     = is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '';
+        $confirm = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
 
         $stmt = $pdo->prepare('SELECT * FROM admins WHERE id = ?');
         $stmt->execute([$_SESSION['admin_id']]);
@@ -57,14 +57,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$admin || !password_verify($current, $admin['password'])) {
             set_flash('Current password is incorrect.', 'error');
-        } elseif (strlen($new) < 6) {
-            set_flash('New password must be at least 6 characters.', 'error');
+        } elseif (($problem = admin_password_problem($new, $admin['username'])) !== '') {
+            set_flash('New password not accepted: ' . $problem, 'error');
         } elseif ($new !== $confirm) {
             set_flash('New password and confirmation do not match.', 'error');
+        } elseif (hash_equals($current, $new)) {
+            set_flash('The new password must be different from the current one.', 'error');
         } else {
-            $pdo->prepare('UPDATE admins SET password = ? WHERE id = ?')
-                ->execute([password_hash($new, PASSWORD_DEFAULT), $_SESSION['admin_id']]);
-            set_flash('Password changed successfully.');
+            $newHash = password_hash($new, PASSWORD_DEFAULT);
+            $pdo->prepare('UPDATE admins SET password = ? WHERE id = ?')->execute([$newHash, $_SESSION['admin_id']]);
+            // Keep this session signed in; every other device is signed out.
+            session_regenerate_id(true);
+            $_SESSION['admin_pw_sig'] = admin_password_signature($newHash);
+            $_SESSION['admin_weak_password'] = false;
+            error_log('ZevarSazi admin password changed: user #' . (int)$_SESSION['admin_id'] . ' from ' . client_ip());
+            set_flash('Password changed successfully. Any other devices logged in to the admin panel have been signed out.');
         }
         header('Location: settings');
         exit;
@@ -149,9 +156,12 @@ require __DIR__ . '/includes/header.php';
 	</div>
 
 	<div class="col-xl-5">
-		<div class="card">
+		<div class="card" id="password">
 			<div class="card-header"><h2 class="card-title"><i class="ri-lock-password-line align-bottom me-1"></i> Change Password</h2></div>
 			<div class="card-body">
+				<?php if (!empty($_SESSION['admin_weak_password'])): ?>
+					<div class="alert alert-danger py-2 fs-13" role="alert">Your current password is weak and easy to guess. Please choose a new one below.</div>
+				<?php endif; ?>
 				<form method="post" class="row g-3">
 					<input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
 					<input type="hidden" name="form" value="password">
@@ -166,14 +176,15 @@ require __DIR__ . '/includes/header.php';
 					<div class="col-12">
 						<label class="form-label" for="pw-new">New Password</label>
 						<div class="password-group">
-							<input type="password" id="pw-new" name="new_password" class="form-control" required minlength="6" autocomplete="new-password">
+							<input type="password" id="pw-new" name="new_password" class="form-control" required minlength="10" maxlength="72" autocomplete="new-password">
 							<button type="button" class="password-toggle" data-password-toggle="pw-new" aria-label="Show password"><i class="ri-eye-line"></i></button>
 						</div>
+						<div class="form-text">At least 10 characters. A short sentence of unrelated words works well. Don't use your username, the shop's name, or a common password.</div>
 					</div>
 					<div class="col-12">
 						<label class="form-label" for="pw-confirm">Confirm New Password</label>
 						<div class="password-group">
-							<input type="password" id="pw-confirm" name="confirm_password" class="form-control" required minlength="6" autocomplete="new-password">
+							<input type="password" id="pw-confirm" name="confirm_password" class="form-control" required minlength="10" maxlength="72" autocomplete="new-password">
 							<button type="button" class="password-toggle" data-password-toggle="pw-confirm" aria-label="Show password"><i class="ri-eye-line"></i></button>
 						</div>
 					</div>

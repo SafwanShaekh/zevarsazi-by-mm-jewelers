@@ -83,7 +83,7 @@ require __DIR__ . '/includes/header.php';
 														<div class="item-product-cat-content">
 															<a href="shop/rings">
 																<div class="item-image animation-horizontal">
-																	<img src="media/product/cat-8-1.jpg" alt="Gold rings">
+																	<img loading="lazy" decoding="async" src="media/product/cat-8-1.jpg" alt="Gold rings">
 																</div>
 															</a>
 															<div class="product-cat-content-info">
@@ -102,7 +102,7 @@ require __DIR__ . '/includes/header.php';
 																	<div class="item-product-cat-content">
 																		<a href="shop/bracelets">
 																			<div class="item-image animation-horizontal">
-																				<img src="media/product/cat-8-2.jpg" alt="Gold bracelets">
+																				<img loading="lazy" decoding="async" src="media/product/cat-8-2.jpg" alt="Gold bracelets">
 																			</div>
 																		</a>
 																		<div class="product-cat-content-info">
@@ -120,7 +120,7 @@ require __DIR__ . '/includes/header.php';
 																	<div class="item-product-cat-content">
 																		<a href="shop/lockets-pendants">
 																			<div class="item-image animation-horizontal">
-																				<img src="media/product/cat-8-3.jpg" alt="Gold pendant">
+																				<img loading="lazy" decoding="async" src="media/product/cat-8-3.jpg" alt="Gold pendant">
 																			</div>
 																		</a>
 																		<div class="product-cat-content-info">
@@ -136,7 +136,7 @@ require __DIR__ . '/includes/header.php';
 																	<div class="item-product-cat-content">
 																		<a href="shop/earrings">
 																			<div class="item-image animation-horizontal">
-																				<img src="media/product/cat-8-4.jpg" alt="Gold earrings">
+																				<img loading="lazy" decoding="async" src="media/product/cat-8-4.jpg" alt="Gold earrings">
 																			</div>
 																		</a>
 																		<div class="product-cat-content-info">
@@ -155,7 +155,7 @@ require __DIR__ . '/includes/header.php';
 														<div class="item-product-cat-content">
 															<a href="shop">
 																<div class="item-image">
-																	<img src="media/product/cat-8-5.jpg" alt="Woman wearing gold jewellery">
+																	<img loading="lazy" decoding="async" src="media/product/cat-8-5.jpg" alt="Woman wearing gold jewellery">
 																</div>
 															</a>
 															<div class="product-cat-content-info">
@@ -188,7 +188,7 @@ require __DIR__ . '/includes/header.php';
 															<div class="item-product-cat-content">
 																<a href="<?php echo e(category_url($cat)); ?>">
 																	<div class="item-image animation-horizontal">
-																		<img width="258" height="258" src="<?php echo $cat['image'] ? e($cat['image']) : 'media/product/cat-1.jpg'; ?>" alt="<?php echo e($cat['name']); ?>">
+																		<img loading="lazy" decoding="async" width="258" height="258" src="<?php echo $cat['image'] ? e($cat['image']) : 'media/product/cat-1.jpg'; ?>" alt="<?php echo e($cat['name']); ?>">
 																	</div>
 																</a>
 																<div class="product-cat-content-info">
@@ -244,7 +244,7 @@ require __DIR__ . '/includes/header.php';
 										</div>
 										<div class="section-column right">
 											<a href="about">
-												<img class="hover-opacity" width="820" height="674" src="media/banner/intro-1.jpg" alt="Handcrafted gold jewellery">
+												<img loading="lazy" decoding="async" class="hover-opacity" width="820" height="674" src="media/banner/intro-1.jpg" alt="Handcrafted gold jewellery">
 											</a>
 										</div>
 									</div>
@@ -281,8 +281,8 @@ require __DIR__ . '/includes/header.php';
 							                                            </div>
 							                                            <div class="product-thumb-hover">
 							                                                <a href="<?php echo e(product_url($p)); ?>">
-							                                                    <img width="600" height="600" src="<?php echo e(product_img($p['main_image'])); ?>" class="post-image" alt="<?php echo e($p['name']); ?>">
-							                                                    <img width="600" height="600" src="<?php echo e(product_img($p['hover_image'] ?: $p['main_image'])); ?>" class="hover-image back" alt="<?php echo e($p['name']); ?>">
+							                                                    <img loading="lazy" decoding="async" width="600" height="600" src="<?php echo e(product_img($p['main_image'])); ?>" class="post-image" alt="<?php echo e($p['name']); ?>">
+							                                                    <img width="600" height="600" src="<?php echo e(product_img($p['hover_image'] ?: $p['main_image'])); ?>" class="hover-image back" loading="lazy" decoding="async" alt="<?php echo e($p['name']); ?>">
 							                                                </a>
 							                                            </div>
 																			
@@ -331,7 +331,7 @@ require __DIR__ . '/includes/header.php';
 															<div class="banner-wrapper banners">
 																<div class="banner-image">
 																	<a href="custom-jewellery">
-																		<img width="856" height="496" src="media/banner/banner-1-4.jpg" alt="">
+																		<img loading="lazy" decoding="async" width="856" height="496" src="media/banner/banner-1-4.jpg" alt="">
 																	</a>
 																</div>
 																<div class="banner-wrapper-infor">
@@ -355,7 +355,7 @@ require __DIR__ . '/includes/header.php';
 															<div class="banner-wrapper banners">
 																<div class="banner-image">
 																	<a href="jewellery-repair">
-																		<img width="856" height="496" src="media/banner/banner-1-5.jpg" alt="">
+																		<img loading="lazy" decoding="async" width="856" height="496" src="media/banner/banner-1-5.jpg" alt="">
 																	</a>
 																</div>
 																<div class="banner-wrapper-infor">

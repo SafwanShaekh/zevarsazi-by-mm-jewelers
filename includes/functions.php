@@ -363,6 +363,13 @@ function handle_secure_image_upload($file, $uploadDir, $relativeDir, $prefix) {
         return ['error' => 'Unsupported image type.'];
     }
 
+    // Refuse absurd dimensions: a tiny file can declare a huge image that
+    // would use gigabytes of memory to decode ("decompression bomb").
+    if ($imageInfo[0] < 1 || $imageInfo[1] < 1 || $imageInfo[0] > 8000 || $imageInfo[1] > 8000
+        || $imageInfo[0] * $imageInfo[1] > 40000000) {
+        return ['error' => 'Image dimensions are too large (max 8000 x 8000 pixels).'];
+    }
+
     // 4) Re-encode the image into a brand-new file using GD. This strips
     // any extra bytes/metadata/polyglot payload appended to the original
     // file (a common technique to smuggle executable content inside a
@@ -385,6 +392,26 @@ function handle_secure_image_upload($file, $uploadDir, $relativeDir, $prefix) {
         return ['error' => 'The uploaded image could not be processed.'];
     }
 
+    // Shrink very large photos: nobody needs more than 2000px on a web page,
+    // and smaller files make the shop load much faster on mobile data.
+    $maxSide = 2000;
+    $w = imagesx($srcImage);
+    $h = imagesy($srcImage);
+    if ($w > $maxSide || $h > $maxSide) {
+        $scale = $maxSide / max($w, $h);
+        $nw = max(1, (int)round($w * $scale));
+        $nh = max(1, (int)round($h * $scale));
+        $resized = imagecreatetruecolor($nw, $nh);
+        if ($imageInfo['mime'] !== 'image/jpeg') {
+            imagealphablending($resized, false);
+            imagesavealpha($resized, true);
+        }
+        imagecopyresampled($resized, $srcImage, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        $srcImage = $resized;
+    } elseif ($imageInfo['mime'] !== 'image/jpeg') {
+        imagesavealpha($srcImage, true);
+    }
+
     if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
     $filename = $prefix . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
     $destPath = $uploadDir . $filename;
@@ -392,16 +419,15 @@ function handle_secure_image_upload($file, $uploadDir, $relativeDir, $prefix) {
     $saved = false;
     switch ($imageInfo['mime']) {
         case 'image/jpeg':
-            $saved = imagejpeg($srcImage, $destPath, 90);
+            $saved = imagejpeg($srcImage, $destPath, 85);
             break;
         case 'image/png':
             $saved = imagepng($srcImage, $destPath, 6);
             break;
         case 'image/webp':
-            $saved = function_exists('imagewebp') ? imagewebp($srcImage, $destPath, 90) : false;
+            $saved = function_exists('imagewebp') ? imagewebp($srcImage, $destPath, 85) : false;
             break;
     }
-    imagedestroy($srcImage);
 
     if (!$saved) {
         return ['error' => 'Could not save the uploaded image.'];
@@ -644,3 +670,6 @@ function audience_label($audience) {
 
 // Public-site SEO helpers (meta tags, JSON-LD). Admin pages never call them.
 require_once __DIR__ . '/seo.php';
+
+// Security helpers (input cleaning, rate limiting, form tokens, safe HTML).
+require_once __DIR__ . '/security.php';

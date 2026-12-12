@@ -7,24 +7,35 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$productId = (int)($_POST['product_id'] ?? 0);
-$slug      = trim($_POST['slug'] ?? '');
-$author    = trim($_POST['author'] ?? '');
-$email     = trim($_POST['email'] ?? '');
-$comment   = trim($_POST['comment'] ?? '');
-$rating    = (int)($_POST['rating'] ?? 5);
-
-$product = get_product_by_id($productId);
-
-if (!$product || $author === '' || $email === '' || $comment === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    header('Location: ' . url('product/' . rawurlencode($slug), true) . '?review=error#reviews');
+$productId = (int)input_str($_POST, 'product_id', 12);
+$product   = $productId > 0 ? get_product_by_id($productId) : null;
+if (!$product || (int)$product['status'] !== 1) {
+    header('Location: ' . url('shop', true));
     exit;
 }
 
-$rating = max(1, min(5, $rating));
+function review_redirect($product, $status) {
+    header('Location: ' . product_url($product, true) . '?review=' . $status . '#reviews');
+    exit;
+}
+
+$guard = form_guard_check('review');
+if ($guard === 'spam') review_redirect($product, 'pending');   // don't tell bots they were caught
+if ($guard !== '')     review_redirect($product, 'expired');
+
+$author  = input_str($_POST, 'author', 101);
+$email   = input_str($_POST, 'email', 151);
+$comment = input_str($_POST, 'comment', 3001);
+$rating  = max(1, min(5, (int)input_str($_POST, 'rating', 2)));
+
+if ($author === '' || $comment === '' || str_len($author) > 100 || str_len($email) > 150
+    || str_len($comment) > 3000 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    review_redirect($product, 'error');
+}
+
+if (form_rate_limited('review', 5, 3600)) review_redirect($product, 'busy');   // 5 reviews per hour per IP
 
 $stmt = $pdo->prepare("INSERT INTO reviews (product_id, author_name, author_email, rating, comment, status) VALUES (?, ?, ?, ?, ?, 'pending')");
 $stmt->execute([$product['id'], $author, $email, $rating, $comment]);
 
-header('Location: ' . product_url($product, true) . '?review=pending#reviews');
-exit;
+review_redirect($product, 'pending');

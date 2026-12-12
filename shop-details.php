@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$slug = $_GET['slug'] ?? '';
+$slug = input_str($_GET, 'slug', 190);
 $product = $slug ? get_product_by_slug($slug) : null;
 
 if (!$product) {
@@ -30,7 +30,7 @@ $stats   = get_review_stats($product['id']);
 $related = get_related_products($product['category_id'], $product['id'], 5);
 $relatedStats = get_review_stats_bulk(array_column($related, 'id'));
 
-$reviewStatus = $_GET['review'] ?? '';
+$reviewStatus = input_str($_GET, 'review', 20);
 
 $productCategory = $product['category_id'] ? get_category_by_id($product['category_id']) : null;
 $productType     = $product['type_id'] ? get_type_by_id($product['type_id']) : null;
@@ -214,6 +214,10 @@ require __DIR__ . '/includes/header.php';
 										<div class="review-notice success">Thank you! Your review has been submitted and is awaiting admin approval.</div>
 									<?php elseif ($reviewStatus === 'error'): ?>
 										<div class="review-notice error">Please fill in all the required fields before submitting your review.</div>
+									<?php elseif ($reviewStatus === 'busy'): ?>
+										<div class="review-notice error">You have sent several reviews in a short time. Please wait a while and try again.</div>
+									<?php elseif ($reviewStatus === 'expired'): ?>
+										<div class="review-notice error">This page had been open too long. Please submit your review again.</div>
 									<?php endif; ?>
 
 									<div id="comments">
@@ -224,7 +228,7 @@ require __DIR__ . '/includes/header.php';
 												<li class="review">
 													<div class="content-comment-container">
 														<div class="comment-container">
-															<img src="media/user.jpg" class="avatar" height="60" width="60" alt="">
+															<img loading="lazy" decoding="async" src="media/user.jpg" class="avatar" height="60" width="60" alt="">
 															<div class="comment-text">
 																<div class="rating small">
 																	<div class="<?php echo star_class($rv['rating']); ?>"></div>
@@ -251,6 +255,7 @@ require __DIR__ . '/includes/header.php';
 											<form action="actions/submit_review" method="post" id="comment-form" class="comment-form">
 												<input type="hidden" name="product_id" value="<?php echo (int)$product['id']; ?>">
 												<input type="hidden" name="slug" value="<?php echo e($product['slug']); ?>">
+												<?php echo form_guard_fields('review'); ?>
 												<p class="comment-notes">
 													<span id="email-notes">Your email address will not be published.</span> Required fields are marked <span class="required">*</span>
 												</p>
@@ -264,14 +269,14 @@ require __DIR__ . '/includes/header.php';
 													<input type="hidden" name="rating" id="rating-input" value="5">
 												</div>
 												<p class="comment-form-comment">
-													<textarea id="comment" name="comment" placeholder="Your Reviews *" cols="45" rows="8" aria-required="true" required=""></textarea>
+													<textarea id="comment" name="comment" placeholder="Your Reviews *" cols="45" rows="8" maxlength="3000" aria-required="true" required=""></textarea>
 												</p>
 												<div class="content-info-reviews">
 													<p class="comment-form-author">
-														<input id="author" name="author" placeholder="Name *" type="text" value="" size="30" aria-required="true" required="">
+														<input id="author" name="author" placeholder="Name *" type="text" value="" size="30" maxlength="100" aria-required="true" required="" autocomplete="name">
 													</p>
 													<p class="comment-form-email">
-														<input id="email" name="email" placeholder="Email *" type="email" value="" size="30" aria-required="true" required="">
+														<input id="email" name="email" placeholder="Email *" type="email" value="" size="30" maxlength="150" aria-required="true" required="" autocomplete="email">
 													</p>
 													<p class="form-submit">
 														<input name="submit" type="submit" id="submit" class="submit" value="Submit">
@@ -308,8 +313,8 @@ require __DIR__ . '/includes/header.php';
 													</div>
 													<div class="product-thumb-hover">
 														<a href="<?php echo e(product_url($rp)); ?>">
-															<img width="600" height="600" src="<?php echo e(product_img($rp['main_image'])); ?>" class="post-image" alt="<?php echo e($rp['name']); ?>">
-															<img width="600" height="600" src="<?php echo e(product_img($rp['hover_image'] ?: $rp['main_image'])); ?>" class="hover-image back" alt="<?php echo e($rp['name']); ?>">
+															<img loading="lazy" decoding="async" width="600" height="600" src="<?php echo e(product_img($rp['main_image'])); ?>" class="post-image" alt="<?php echo e($rp['name']); ?>">
+															<img width="600" height="600" src="<?php echo e(product_img($rp['hover_image'] ?: $rp['main_image'])); ?>" class="hover-image back" loading="lazy" decoding="async" alt="<?php echo e($rp['name']); ?>">
 														</a>
 													</div>
 												</div>

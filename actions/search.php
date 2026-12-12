@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/functions.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$query  = normalize_search($_GET['q'] ?? '');
+$query  = normalize_search(input_str($_GET, 'q', 200));
 $result = search_top_products($query, 5);
 $stats  = get_review_stats_bulk(array_column($result['items'], 'id'));
 

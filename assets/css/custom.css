@@ -773,3 +773,6 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) { overflow: hidden; }
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
 }
+
+/* Anti-spam trap field on public forms: hidden from people, filled in by bots */
+.zs-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
