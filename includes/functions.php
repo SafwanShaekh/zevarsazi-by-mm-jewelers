@@ -673,3 +673,6 @@ require_once __DIR__ . '/seo.php';
 
 // Security helpers (input cleaning, rate limiting, form tokens, safe HTML).
 require_once __DIR__ . '/security.php';
+
+// Email alerts to the shop owner (new messages and reviews).
+require_once __DIR__ . '/mailer.php';

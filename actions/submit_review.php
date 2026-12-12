@@ -38,4 +38,6 @@ if (form_rate_limited('review', 5, 3600)) review_redirect($product, 'busy');   /
 $stmt = $pdo->prepare("INSERT INTO reviews (product_id, author_name, author_email, rating, comment, status) VALUES (?, ?, ?, ?, ?, 'pending')");
 $stmt->execute([$product['id'], $author, $email, $rating, $comment]);
 
+alert_new_review($product, $author, $email, $rating, $comment);   // emailed after the redirect
+
 review_redirect($product, 'pending');

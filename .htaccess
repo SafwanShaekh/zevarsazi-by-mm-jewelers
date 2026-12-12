@@ -42,8 +42,8 @@ DirectoryIndex index.php
     RewriteRule ^shop-grid-fullwidth\.php$ %{ENV:BASE}shop [R=301,L,NE]
 
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-    RewriteCond %{THE_REQUEST} \s[^?\s]*/page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)\.php[\s?]
-    RewriteRule ^page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment|privacy-policy)\.php[\s?]
+    RewriteRule ^page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment|privacy-policy)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
 
     # .../index.php -> .../   (site home and /admin/)
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
@@ -70,7 +70,7 @@ DirectoryIndex index.php
     # XML sitemap
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^product/([^/]+)/?$ shop-details.php?slug=$1 [L,QSA,B]
-    RewriteRule ^(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)/?$ page-$1.php [L,QSA]
+    RewriteRule ^(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment|privacy-policy)/?$ page-$1.php [L,QSA]
 
     # Anything else: "name" -> "name.php" when that file exists
     RewriteCond %{REQUEST_FILENAME} !-d

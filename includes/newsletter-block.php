@@ -20,6 +20,7 @@ $newsletterReturn = basename($_SERVER['SCRIPT_NAME']);
 				<input type="submit" value="SUBSCRIBE">
 			</span>
 		</form>
+		<div class="zs-form-privacy">No spam. Ask us any time to remove your email. <a href="privacy-policy">Privacy policy</a>.</div>
 		<?php if ($newsletterStatus === 'subscribed'): ?>
 			<div class="newsletter-notice success">Thank you for subscribing!</div>
 		<?php elseif ($newsletterStatus === 'exists'): ?>

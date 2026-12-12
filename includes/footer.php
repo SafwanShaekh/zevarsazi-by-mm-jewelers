@@ -59,6 +59,7 @@
 												<li><a href="delivery-payment">Delivery, Payment &amp; After-Sales</a></li>
 												<li><a href="faq">FAQ</a></li>
 												<li><a href="contact">Contact Us</a></li>
+												<li><a href="privacy-policy">Privacy Policy</a></li>
 											</ul>
 										</div>
 									</div>

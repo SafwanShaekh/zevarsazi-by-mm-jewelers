@@ -257,7 +257,7 @@ require __DIR__ . '/includes/header.php';
 												<input type="hidden" name="slug" value="<?php echo e($product['slug']); ?>">
 												<?php echo form_guard_fields('review'); ?>
 												<p class="comment-notes">
-													<span id="email-notes">Your email address will not be published.</span> Required fields are marked <span class="required">*</span>
+													<span id="email-notes">Your email address will not be published (<a href="privacy-policy">privacy policy</a>).</span> Required fields are marked <span class="required">*</span>
 												</p>
 												<div class="comment-form-rating">
 													<label for="rating">Your rating</label>

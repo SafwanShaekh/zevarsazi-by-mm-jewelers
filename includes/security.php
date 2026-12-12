@@ -46,6 +46,14 @@ function client_ip() {
     return $ip;
 }
 
+/**
+ * A one-way code for the visitor's IP address, used in rate-limit records so
+ * the database never stores real IP addresses (see the privacy policy).
+ */
+function ip_key() {
+    return substr(hash_hmac('sha256', client_ip(), app_secret() . '|ip'), 0, 32);
+}
+
 /* ------------------------------------------------------------------
  *  Rate limiting
  *  Each event (e.g. a failed login) is stored as one row with a key such
@@ -81,9 +89,8 @@ function throttle_hit($bucket) {
     global $pdo;
     throttle_table();
     $pdo->prepare('INSERT INTO throttle (bucket) VALUES (?)')->execute([substr($bucket, 0, 190)]);
-    if (random_int(1, 50) === 1) {
-        $pdo->exec('DELETE FROM throttle WHERE created_at < (NOW() - INTERVAL 1 DAY)');
-    }
+    // Records older than a day are never needed (the longest window is 1 hour).
+    $pdo->exec('DELETE FROM throttle WHERE created_at < (NOW() - INTERVAL 1 DAY)');
 }
 
 /** Removes all events for $bucket (e.g. after a successful login). */
@@ -152,7 +159,7 @@ function form_guard_check($form, $minSeconds = 2, $maxSeconds = 86400) {
  * Returns true when the visitor is over the limit (and records nothing).
  */
 function form_rate_limited($form, $max, $seconds) {
-    $bucket = 'form-' . $form . ':' . client_ip();
+    $bucket = 'form-' . $form . ':' . ip_key();
     if (throttle_count($bucket, $seconds) >= $max) {
         error_log('ZevarSazi rate limit: ' . $form . ' form from ' . client_ip());
         return true;

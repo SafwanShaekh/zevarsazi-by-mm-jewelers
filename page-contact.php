@@ -129,6 +129,7 @@ require __DIR__ . '/includes/header.php';
 																	</span>
 																</div>
 															</div>
+															<p class="zs-form-privacy">We only use your details to reply to you. See our <a href="privacy-policy">privacy policy</a>.</p>
 															<div class="form-button">
 												      			<input type="submit" value="Submit" class="button">
 															</div>

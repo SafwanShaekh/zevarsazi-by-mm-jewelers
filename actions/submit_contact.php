@@ -31,4 +31,6 @@ if (form_rate_limited('contact', 5, 3600)) contact_redirect('busy');   // 5 mess
 $stmt = $pdo->prepare('INSERT INTO contact_messages (name, email, message) VALUES (?, ?, ?)');
 $stmt->execute([$name, $email, $message]);
 
+alert_new_message($name, $email, $message);   // emailed after the redirect
+
 contact_redirect('sent');

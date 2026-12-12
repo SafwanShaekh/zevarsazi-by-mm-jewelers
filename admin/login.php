@@ -22,7 +22,7 @@ if (empty($_SESSION['login_csrf_token'])) {
 //   - 20 failed logins from one IP                    -> 1 hour lock
 //   - 50 failed logins for one username, from any IP  -> 1 hour lock
 $ip        = client_ip();
-$ipBucket  = 'login-ip:' . $ip;
+$ipBucket  = 'login-ip:' . ip_key();
 $lockedOut = throttle_count($ipBucket, 3600) >= 20;
 $error     = '';
 
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     if (!is_string($password)) $password = '';
     $userKey      = strtolower($username);
-    $userIpBucket = 'login-user-ip:' . $userKey . '|' . $ip;
+    $userIpBucket = 'login-user-ip:' . $userKey . '|' . ip_key();
     $userBucket   = 'login-user:' . $userKey;
     $sentToken    = $_POST['csrf_token'] ?? '';
 
