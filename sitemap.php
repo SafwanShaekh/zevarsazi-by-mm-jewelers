@@ -34,7 +34,7 @@ foreach (get_types() as $type) {
 }
 
 // Information pages
-foreach (['custom-jewellery', 'jewellery-repair', 'delivery-payment', 'about', 'contact', 'faq'] as $page) {
+foreach (['custom-jewellery', 'jewellery-repair', 'delivery-payment', 'about', 'contact', 'faq', 'privacy-policy'] as $page) {
     $add($page);
 }
 

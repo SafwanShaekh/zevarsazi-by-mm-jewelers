@@ -21,6 +21,11 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # ---- 0) Never serve hidden files/folders (.git, .env, .vscode ...),
+    #         or the database, docs and IDE folders. Answer "not found". ----
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
+    RewriteRule ^(database|docs|node_modules|vendor/bin)(/|$) - [R=404,L,NC]
+
     # BASE = the URL path of this folder ("/" or "/ZevarSazi/ZevarSazi/")
     RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
     RewriteRule ^(.*)$ - [E=BASE:%1]
@@ -37,8 +42,8 @@ DirectoryIndex index.php
     RewriteRule ^shop-grid-fullwidth\.php$ %{ENV:BASE}shop [R=301,L,NE]
 
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-    RewriteCond %{THE_REQUEST} \s[^?\s]*/page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)\.php[\s?]
-    RewriteRule ^page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
+    RewriteCond %{THE_REQUEST} \s[^?\s]*/page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment|privacy-policy)\.php[\s?]
+    RewriteRule ^page-(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment|privacy-policy)\.php$ %{ENV:BASE}$1 [R=301,L,NE]
 
     # .../index.php -> .../   (site home and /admin/)
     RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
@@ -65,7 +70,7 @@ DirectoryIndex index.php
     # XML sitemap
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^product/([^/]+)/?$ shop-details.php?slug=$1 [L,QSA,B]
-    RewriteRule ^(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment)/?$ page-$1.php [L,QSA]
+    RewriteRule ^(about|contact|faq|custom-jewellery|jewellery-repair|delivery-payment|privacy-policy)/?$ page-$1.php [L,QSA]
 
     # Anything else: "name" -> "name.php" when that file exists
     RewriteCond %{REQUEST_FILENAME} !-d
@@ -77,10 +82,42 @@ DirectoryIndex index.php
 <IfModule mod_headers.c>
     Header always unset X-Powered-By
     Header unset X-Powered-By
-    Header always set X-Content-Type-Options "nosniff"
-    Header always set X-Frame-Options "SAMEORIGIN"
-    Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+</IfModule>
+
+# ---- Compression: text files are sent gzipped (much smaller downloads) ----
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml
+    AddOutputFilterByType DEFLATE application/javascript text/javascript application/json
+    AddOutputFilterByType DEFLATE application/ld+json image/svg+xml font/ttf application/vnd.ms-fontobject
+</IfModule>
+
+# ---- Browser caching for static files ----
+# CSS/JS that change are loaded with "?v=<file time>", so browsers fetch
+# the new version as soon as a file is edited.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpe?g|png|webp|gif|svg|ico|woff2?|ttf|eot|css|js)$">
+        Header set Cache-Control "public"
+    </FilesMatch>
 </IfModule>
 
 # ---- Don't print PHP errors to visitors ----
@@ -94,7 +131,7 @@ DirectoryIndex index.php
 </IfModule>
 
 # ---- Block direct access to sensitive file types ----
-<FilesMatch "\.(sql|log|env|bak|swp|ini|sh|bat|md|ran)$">
+<FilesMatch "\.(sql|log|env|bak|old|orig|swp|ini|sh|bat|ps1|md|ran|lock|dist|yml|yaml|json\.example|sqlite|db|zip|tar|gz|7z|rar)$">
     Require all denied
 </FilesMatch>
 

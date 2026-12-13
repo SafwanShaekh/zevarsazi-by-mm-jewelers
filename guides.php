@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/functions.php';
 $perPage    = 12;
 $total      = count_guides();
 $totalPages = max(1, (int)ceil($total / $perPage));
-$page       = max(1, (int)($_GET['page'] ?? 1));
+$page       = max(1, (int)input_str($_GET, 'page', 10));
 
 // Out-of-range or redundant page numbers go to the clean URL
 if ($page > $totalPages || (isset($_GET['page']) && $page === 1)) {

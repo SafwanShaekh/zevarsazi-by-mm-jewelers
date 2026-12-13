@@ -18,15 +18,16 @@ function shop_redirect($path) {
 }
 
 // ---- Read filters from query string ----
-$selectedCategories = isset($_GET['category']) ? array_values(array_filter(array_map('intval', (array)$_GET['category']))) : [];
-$selectedTypes      = isset($_GET['type']) ? array_values(array_filter(array_map('intval', (array)$_GET['type']))) : [];
-$searchQuery        = trim($_GET['search'] ?? '');
-$page    = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+$selectedCategories = isset($_GET['category']) ? array_slice(array_values(array_unique(array_filter(array_map('intval', array_filter((array)$_GET['category'], 'is_scalar'))))), 0, 50) : [];
+$selectedTypes      = isset($_GET['type']) ? array_slice(array_values(array_unique(array_filter(array_map('intval', array_filter((array)$_GET['type'], 'is_scalar'))))), 0, 50) : [];
+$searchQuery        = normalize_search(input_str($_GET, 'search', 200));
+$page    = min(1000, max(1, (int)input_str($_GET, 'page', 10)));
 $perPage = (int)get_setting('products_per_page', 12);
 if ($perPage <= 0) $perPage = 12;
+$perPage = min($perPage, 100);
 
-$collectionSlug = (string)($_GET['collection'] ?? '');
-$landingSlug    = (string)($_GET['landing'] ?? '');
+$collectionSlug = input_str($_GET, 'collection', 190);
+$landingSlug    = input_str($_GET, 'landing', 190);
 
 // ---- What kind of listing is this? ----
 $listing = [
@@ -172,7 +173,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="col-xl-12 col-lg-12 col-md-12 col-12">
 
                     <?php if ($listing['intro'] !== '' && $page === 1 && !$hasShopperFilters): ?>
-                    <div class="zs-collection-intro"><?php echo $listing['intro']; ?></div>
+                    <div class="zs-collection-intro"><?php echo safe_html($listing['intro']); ?></div>
                     <?php endif; ?>
 
                     <form method="get" id="filter-form">
@@ -283,7 +284,7 @@ require __DIR__ . '/includes/header.php';
                                                 <div class="product-thumb-hover border">
                                                     <a href="<?php echo e(product_url($p)); ?>">
                                                         <img width="600" height="600" src="<?php echo e(product_img($p['main_image'])); ?>" class="post-image" alt="<?php echo e($p['name']); ?>">
-                                                        <img width="600" height="600" src="<?php echo e(product_img($p['hover_image'] ?: $p['main_image'])); ?>" class="hover-image back" alt="<?php echo e($p['name']); ?>">
+                                                        <img width="600" height="600" src="<?php echo e(product_img($p['hover_image'] ?: $p['main_image'])); ?>" class="hover-image back" loading="lazy" decoding="async" alt="<?php echo e($p['name']); ?>">
                                                     </a>
                                                 </div>
                                                 
@@ -341,8 +342,8 @@ require __DIR__ . '/includes/header.php';
 						                        </div>
 						                        <div class="product-thumb-hover">
 						                            <a href="<?php echo e(product_url($p)); ?>">
-						                                <img width="600" height="600" src="<?php echo e(product_img($p['main_image'])); ?>" class="post-image" alt="<?php echo e($p['name']); ?>">
-						                                <img width="600" height="600" src="<?php echo e(product_img($p['hover_image'] ?: $p['main_image'])); ?>" class="hover-image back" alt="<?php echo e($p['name']); ?>">
+						                                <img loading="lazy" decoding="async" width="600" height="600" src="<?php echo e(product_img($p['main_image'])); ?>" class="post-image" alt="<?php echo e($p['name']); ?>">
+						                                <img width="600" height="600" src="<?php echo e(product_img($p['hover_image'] ?: $p['main_image'])); ?>" class="hover-image back" loading="lazy" decoding="async" alt="<?php echo e($p['name']); ?>">
 						                            </a>
 						                        </div>
 						                        <span class="product-quickview" data-title="Quick View">
@@ -408,7 +409,7 @@ require __DIR__ . '/includes/header.php';
 
                     <?php if ($page === 1 && !$hasShopperFilters && ($listing['content'] !== '' || !empty($listing['faqs']))): ?>
                     <div class="zs-collection-content zs-prose">
-                        <?php echo $listing['content']; ?>
+                        <?php echo safe_html($listing['content']); ?>
                         <?php if (!empty($listing['faqs'])): ?>
                         <h2>Frequently asked questions</h2>
                         <div class="zs-faq-list">

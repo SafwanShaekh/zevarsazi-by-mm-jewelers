@@ -2,6 +2,10 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/functions.php';
 
+zs_session_start();
+header('Cache-Control: no-store, max-age=0');
+header('X-Robots-Tag: noindex, nofollow');
+
 if (!empty($_SESSION['admin_id'])) {
     header('Location: ./');
     exit;
@@ -12,57 +16,69 @@ if (empty($_SESSION['login_csrf_token'])) {
     $_SESSION['login_csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// ---- Basic brute-force throttling (per session) ----
-// Not a replacement for server-level rate limiting (e.g. fail2ban),
-// but stops simple automated password guessing scripts.
-if (empty($_SESSION['login_attempts'])) {
-    $_SESSION['login_attempts'] = 0;
-    $_SESSION['login_first_attempt_at'] = time();
-}
-$maxAttempts   = 5;
-$windowSeconds = 300; // 5 minutes
-$lockedOut     = false;
-
-if ($_SESSION['login_attempts'] >= $maxAttempts) {
-    $elapsed = time() - $_SESSION['login_first_attempt_at'];
-    if ($elapsed < $windowSeconds) {
-        $lockedOut = true;
-    } else {
-        // window expired, reset counter
-        $_SESSION['login_attempts'] = 0;
-        $_SESSION['login_first_attempt_at'] = time();
-    }
-}
-
-$error = '';
+// ---- Brute-force protection (stored in the database, so clearing
+// cookies or using another browser doesn't reset it) ----
+//   - 5 wrong passwords for one username from one IP  -> 15 minute lock
+//   - 20 failed logins from one IP                    -> 1 hour lock
+//   - 50 failed logins for one username, from any IP  -> 1 hour lock
+$ip        = client_ip();
+$ipBucket  = 'login-ip:' . ip_key();
+$lockedOut = throttle_count($ipBucket, 3600) >= 20;
+$error     = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if ($lockedOut) {
-        $error = 'Too many failed attempts. Please try again in a few minutes.';
-    } elseif (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['login_csrf_token'], $_POST['csrf_token'])) {
+    $username = input_str($_POST, 'username', 100);
+    $password = $_POST['password'] ?? '';
+    if (!is_string($password)) $password = '';
+    $userKey      = strtolower($username);
+    $userIpBucket = 'login-user-ip:' . $userKey . '|' . ip_key();
+    $userBucket   = 'login-user:' . $userKey;
+    $sentToken    = $_POST['csrf_token'] ?? '';
+
+    if ($lockedOut || throttle_count($userIpBucket, 900) >= 5 || throttle_count($userBucket, 3600) >= 50) {
+        $lockedOut = true;
+        $error = 'Too many failed attempts. Please wait a while and try again.';
+        error_log('ZevarSazi admin login blocked (rate limit) for user "' . substr($username, 0, 60) . '" from ' . $ip);
+    } elseif (!is_string($sentToken) || !hash_equals($_SESSION['login_csrf_token'], $sentToken)) {
         $error = 'Invalid request. Please reload the page and try again.';
     } else {
-        $username = trim($_POST['username'] ?? '');
-        $password = $_POST['password'] ?? '';
-
         $stmt = $pdo->prepare('SELECT * FROM admins WHERE username = ?');
         $stmt->execute([$username]);
         $admin = $stmt->fetch();
 
-        if ($admin && password_verify($password, $admin['password'])) {
-            // Regenerate the session ID on privilege change to prevent
-            // session fixation attacks.
-            session_regenerate_id(true);
+        // Always run password_verify (against a dummy hash for unknown
+        // usernames) so the response time doesn't reveal which usernames exist.
+        $hash = $admin ? $admin['password'] : '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+        $ok   = password_verify($password, $hash) && $admin;
 
-            $_SESSION['admin_id']   = $admin['id'];
-            $_SESSION['admin_name'] = $admin['full_name'] ?: $admin['username'];
-            unset($_SESSION['login_attempts'], $_SESSION['login_first_attempt_at'], $_SESSION['login_csrf_token']);
+        if ($ok) {
+            // Upgrade the stored hash if PHP's default algorithm or cost changed.
+            if (password_needs_rehash($admin['password'], PASSWORD_DEFAULT)) {
+                $admin['password'] = password_hash($password, PASSWORD_DEFAULT);
+                $pdo->prepare('UPDATE admins SET password = ? WHERE id = ?')->execute([$admin['password'], $admin['id']]);
+            }
+
+            // New session ID on login prevents session fixation.
+            session_regenerate_id(true);
+            throttle_clear($userIpBucket);
+
+            $_SESSION['admin_id']            = (int)$admin['id'];
+            $_SESSION['admin_name']          = $admin['full_name'] ?: $admin['username'];
+            $_SESSION['admin_login_at']      = time();
+            $_SESSION['admin_last_activity'] = time();
+            $_SESSION['admin_pw_sig']        = hash_hmac('sha256', (string)$admin['password'], app_secret());
+            $_SESSION['admin_weak_password'] = admin_password_problem($password, $admin['username']) !== '';
+            unset($_SESSION['login_csrf_token']);
+            error_log('ZevarSazi admin login: user #' . (int)$admin['id'] . ' from ' . $ip);
             header('Location: ./');
             exit;
-        } else {
-            $_SESSION['login_attempts']++;
-            $error = 'Invalid username or password.';
         }
+
+        throttle_hit($ipBucket);
+        throttle_hit($userIpBucket);
+        throttle_hit($userBucket);
+        error_log('ZevarSazi admin login failed for user "' . substr($username, 0, 60) . '" from ' . $ip);
+        $error = 'Invalid username or password.';
     }
 }
 ?>
@@ -98,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				<?php if (!empty($_GET['timeout'])): ?>
 					<div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
 						<i class="ri-time-line fs-5 lh-1"></i>
-						<div>Your session expired due to inactivity. Please log in again.</div>
+						<div>Your session expired. Please log in again.</div>
 					</div>
 				<?php endif; ?>
 

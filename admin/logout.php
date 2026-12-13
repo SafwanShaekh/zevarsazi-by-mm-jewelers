@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/config.php';
+zs_session_start();
 
 // Fully clear the session: unset all data, expire the session cookie
 // on the browser, then destroy the session on the server.

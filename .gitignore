@@ -1,3 +1,14 @@
 # Product images uploaded through the admin panel (keep the empty folder)
 uploads/products/*
 !uploads/products/.gitkeep
+
+# Server-only secrets (database password etc.), never commit
+includes/db.credentials.local.php
+.env
+
+# Database exports (contain password hashes and customer data), never commit
+database/zevarsazi db.sql
+database/*dump*.sql
+database/*backup*.sql
+database/*export*.sql
+*.sql.gz

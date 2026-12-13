@@ -194,4 +194,14 @@ INSERT INTO `settings` (`key`, `value`) VALUES
 ('facebook_url', ''),
 ('instagram_url', '');
 
+-- Rate limiting for the admin login and the public forms
+CREATE TABLE `throttle` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `bucket` varchar(190) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `bucket_time` (`bucket`, `created_at`),
+  KEY `created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

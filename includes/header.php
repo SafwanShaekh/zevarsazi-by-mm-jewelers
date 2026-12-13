@@ -63,7 +63,7 @@ $body_class  = $body_class ?? '';
 							<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-6 header-center">
 								<div class="site-logo">
 									<a href="./">
-										<img width="134" height="100" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
+										<img width="134" height="100" src="media/logo-header.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
 									</a>
 								</div>
 							</div>
@@ -118,7 +118,7 @@ $body_class  = $body_class ?? '';
 
 									<div class="site-logo">
 										<a href="./">
-											<img width="134" height="100" src="media/logo.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
+											<img width="134" height="100" src="media/logo-header.png" alt="ZevarSazi – gold and diamond jewellery, Karachi" />
 										</a>
 									</div>
 

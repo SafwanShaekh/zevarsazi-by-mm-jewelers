@@ -773,3 +773,11 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) { overflow: hidden; }
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
 }
+
+/* Anti-spam trap field on public forms: hidden from people, filled in by bots */
+.zs-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+
+/* Privacy note under the contact, review and newsletter forms */
+.zs-form-privacy { font-size: 13px; color: #777; margin: 0 0 15px; }
+.zs-form-privacy a { text-decoration: underline; }
+.block-newsletter .zs-form-privacy { margin: 10px 0 0; }

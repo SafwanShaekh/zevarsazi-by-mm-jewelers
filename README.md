@@ -96,8 +96,15 @@ mysql -u root -p --default-character-set=utf8mb4 zevarsazi < database/content_v4
 `migration_v4.sql` adds the SEO fields (heading, intro, content, meta title and description) to categories and types; karat, weight, stones, "made for", bridal and SEO fields to products; and the `guides` table. It also moves the old "Bridal" type onto the product bridal switch and removes the Bridal and Casual types.
 `content_v4.sql` writes the real site content: 11 categories, 3 materials (Gold, Diamond, Silver), 18 FAQs, 4 testimonials, the store address, phone and `site_url`, and 3 guides. It updates rows by slug, so running it again is safe. It does **replace all FAQs and testimonials**, so if you have edited those in the admin panel, export them before running it again.
 
-`database/zevarsazi db.sql` is an older full export of a development database
-(including test products and an admin account). Use `schema.sql` for new installs.
+Use `schema.sql` for new installs. Never commit a database export (phpMyAdmin dump): it contains password hashes and customers' personal data. `.gitignore` blocks the usual dump file names.
+
+**Version 5 (security hardening).** Optional: the site creates the new table by itself the first time it needs it.
+
+```
+mysql -u root -p zevarsazi < database/migration_v5.sql
+```
+
+Adds the `throttle` table used to rate-limit admin logins and the public forms.
 
 ## 3. Admin panel
 
@@ -113,7 +120,8 @@ mysql -u root -p --default-character-set=utf8mb4 zevarsazi < database/content_v4
 | Subscribers | Newsletter signups from the homepage / About page. |
 | Export Customer Data | Download reviews, testimonials, contact messages and subscribers as one Excel workbook (a sheet for each) or as CSV (a .zip when several are chosen). Filters: date range and review status. Each page above also has an Export button. Downloads are logged in the server error log (admin, data sets, row counts; no customer details). |
 | FAQs | Topics and questions shown on the FAQ page. |
-| Settings | WhatsApp number, currency, products per page, business hours, store address (Contact page map), Facebook/Instagram links, admin password. |
+| Settings | WhatsApp number, currency, products per page, business hours, store address (Contact page map), Facebook/Instagram links, email alerts, admin password. |
+| Email alerts | Set an *Alert Email* in Settings to get an email for every new contact message and review (press Reply to answer the customer). Uses PHP `mail()`, so it works on normal cPanel/shared hosting but not on local XAMPP. Use *Send a test email* after going live. Mail comes from `noreply@yourdomain` unless you set a *Sender Email*. |
 
 **Layout:** the admin panel is responsive (desktop, tablet, phone). Its layout follows the Velzon admin style,
 but it is built from free, open-source parts only, and no Velzon files are used:
@@ -141,7 +149,7 @@ and `AllowOverride All`; both are on by default in XAMPP and on most cPanel host
 | `/bridal-jewellery`, `/mens-jewellery` | `shop-grid-fullwidth.php?landing=<name>` (copy in `includes/landing/`) |
 | `/product/<slug>` | `shop-details.php?slug=<slug>` |
 | `/about`, `/contact`, `/faq` | `page-about.php`, `page-contact.php`, `page-faq.php` |
-| `/custom-jewellery`, `/jewellery-repair`, `/delivery-payment` | `page-custom-jewellery.php`, `page-jewellery-repair.php`, `page-delivery-payment.php` |
+| `/custom-jewellery`, `/jewellery-repair`, `/delivery-payment`, `/privacy-policy` | `page-custom-jewellery.php`, `page-jewellery-repair.php`, `page-delivery-payment.php`, `page-privacy-policy.php` |
 | `/guides`, `/guides/<slug>` | `guides.php`, `guide.php?slug=<slug>` |
 | `/sitemap.xml` | `sitemap.php` |
 | `/admin`, `/admin/products`, … | `admin/index.php`, `admin/products.php`, … |
@@ -152,7 +160,49 @@ Use `category_url($cat)`, `type_url($type)` and `guide_url($guide)` to link to t
 `url('shop')` / `product_url($product)` from `includes/functions.php`; public pages carry a
 `<base href>` tag so these relative links work at any depth and in a subfolder.
 
-## 5. Notes
+## 5. Going live (production checklist)
+
+The code is hardened (see "Security" below), but a few things depend on the server. Do these when you put the site online.
+
+**Before uploading**
+1. **Change the admin password** (Admin → Settings → Change Password) to a long one you don't use anywhere else. The admin panel shows a red warning while the current password is weak.
+2. **Database password:** create a MySQL user just for this site with a strong password and access to this database only (not `root`). Put its details in `includes/db.credentials.local.php` (see the comment at the top of `includes/db.credentials.php`) or in environment variables `ZS_DB_HOST`, `ZS_DB_NAME`, `ZS_DB_USER`, `ZS_DB_PASS`. Never put live passwords in a file that git tracks.
+3. **Don't upload** the `.git` folder, `database/`, `docs/` or `README.md` if you upload files by hand. (They are blocked by `.htaccess` anyway, but it is safer not to have them on the server.)
+
+**On the server**
+4. **HTTPS:** install an SSL certificate (free with Let's Encrypt / cPanel "SSL/TLS Status"). Set *Website Address* in Admin → Settings to `https://yourdomain.com`; the site then redirects every http:// page to https:// automatically and turns on HSTS.
+5. **PHP settings** (cPanel → "MultiPHP INI Editor" or `php.ini`):
+   - `display_errors = Off`, `log_errors = On`, `expose_php = Off`
+   - `opcache.enable = 1` (makes every page noticeably faster)
+   - `upload_max_filesize = 8M`, `post_max_size = 10M` (product images are limited to 5 MB; imports to 5 MB)
+   - `session.cookie_httponly = 1`, `session.use_strict_mode = 1`
+6. **Apache:** make sure `mod_rewrite`, `mod_headers`, `mod_deflate` and `mod_expires` are enabled and `AllowOverride All` is set for the site folder (most shared hosts already do this). If you manage the server yourself, also set `ServerTokens Prod` and `ServerSignature Off` so the Apache/PHP version isn't advertised.
+7. **Behind Cloudflare or another proxy?** Set the environment variable `ZS_TRUSTED_PROXY=1` so rate limits see the visitor's real IP address.
+8. **File permissions:** folders `755`, files `644`; only `uploads/` and its subfolders need to be writable by PHP.
+9. **Backups:** schedule a daily database backup (cPanel → Backup, or a cron job with `mysqldump`) and keep a copy of the `uploads/` folder.
+10. **Email alerts:** create the mailbox or forwarder for your sender address (e.g. `noreply@yourdomain.com`) in cPanel → Email, set *Alert Email* in Admin → Settings, and press *Send a test email*. If it lands in spam, mark it "Not spam"; if it doesn't arrive, ask your host whether PHP mail is enabled.
+
+**After going live**
+11. Open `https://yourdomain.com/.git/HEAD` and `https://yourdomain.com/includes/db.credentials.php`: both must show "Not Found" or "Forbidden".
+12. Check the PHP error log now and then; failed admin logins and rate-limit blocks are logged there too.
+
+## 6. Security
+
+What the code does to protect the shop and its customers:
+
+- **Admin login:** passwords hashed with bcrypt; database-backed lockout (5 wrong passwords per username and IP → 15 minutes; 20 failures per IP → 1 hour), so clearing cookies doesn't reset it; same response time for unknown usernames; weak passwords are refused.
+- **Admin sessions:** HttpOnly, SameSite cookies (Secure over HTTPS); new session ID at login; logged out after 30 minutes idle or 12 hours in total; changing the password signs out every other device; every form has a CSRF token.
+- **Public forms (contact, reviews, newsletter):** signed anti-spam token, hidden trap field for bots, length limits and a per-IP limit (5 messages or reviews, 10 sign-ups per hour). Rate-limit records store a one-way code of the IP address, never the address itself, and are deleted after a day. Public pages set no cookies.
+- **Privacy policy:** `/privacy-policy` (`page-privacy-policy.php`) describes exactly this behaviour. If you add analytics, ads, online payments or new forms, update that page too.
+- **Email alerts:** customer names and subjects are stripped of line breaks so they can't add hidden recipients to the email.
+- **Database:** every query uses prepared statements.
+- **Output:** all text is HTML-escaped; HTML written in the admin panel (guides, collection text) is cleaned to plain formatting tags before it is shown.
+- **Uploads:** images only, checked by content, re-encoded (strips hidden code), limited to 5 MB and 8000 × 8000 px, and resized to 2000 px; PHP can't run in `uploads/`, which serves image files only.
+- **Headers:** Content Security Policy (scripts, styles and fonts only from this site), X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS on HTTPS.
+- **Hidden files:** `.git`, `.env`, `database/`, `docs/`, `includes/` and `admin/includes/` can't be opened from a browser.
+- **Errors:** never shown to visitors (a plain "something went wrong" page instead); details go to the error log. Set `ZS_DEBUG=1` locally to see them in the browser.
+
+## 7. Notes
 
 - "Order Now" opens WhatsApp with the product's name, SKU, category and karat pre-filled.
 - SEO tags and structured data are printed by `includes/seo.php`. Each page sets `$page_title_html`,

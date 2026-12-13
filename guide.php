@@ -5,7 +5,7 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$slug  = (string)($_GET['slug'] ?? '');
+$slug  = input_str($_GET, 'slug', 190);
 $guide = $slug !== '' ? get_guide_by_slug($slug) : null;
 
 if (!$guide) {
@@ -81,7 +81,7 @@ require __DIR__ . '/includes/header.php';
 				<?php endif; ?>
 
 				<div class="zs-prose">
-					<?php echo $guide['body']; // HTML written by the site admin ?>
+					<?php echo safe_html($guide['body']); // admin-written HTML, cleaned to plain formatting tags ?>
 				</div>
 
 				<div class="zs-cta-box">

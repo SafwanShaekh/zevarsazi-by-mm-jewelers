@@ -1,3 +1,19 @@
-<FilesMatch "\.(php|php\d|phtml|phar)$">
+# Only images may be served from the uploads folder. Anything else
+# (a script, HTML page, SVG ...) is refused, and PHP never runs here.
+Options -Indexes -ExecCGI
+<IfModule mod_php.c>
+	php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+	php_flag engine off
+</IfModule>
+<FilesMatch ".">
 	Require all denied
 </FilesMatch>
+<FilesMatch "\.(jpe?g|png|webp|gif)$">
+	Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+	Header set X-Content-Type-Options "nosniff"
+	Header set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+</IfModule>
